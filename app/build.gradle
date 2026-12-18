@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Номер версии приходит из GitHub Actions: -PversionCode=<номер сборки>
+def vCode = (project.findProperty('versionCode') ?: '1') as Integer
+def vName = project.findProperty('versionName') ?: '1.0.0'
+
+android {
+    namespace 'com.yungkocherov.tableduel'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.yungkocherov.tableduel'
+        minSdk 26
+        // 34, а не 35: с 35 Android принудительно рисует приложение под системными панелями
+        targetSdk 34
+        versionCode vCode
+        versionName vName
+    }
+
+    // Один и тот же ключ для всех сборок, чтобы новая версия ставилась поверх старой.
+    // Ключ лежит в репозитории: это домашняя игра, которая ставится из APK, не из магазина.
+    signingConfigs {
+        shared {
+            storeFile rootProject.file('keystore/table-duel.jks')
+            storePassword 'tableduel'
+            keyAlias 'tableduel'
+            keyPassword 'tableduel'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+        debug {
+            signingConfig signingConfigs.shared
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.google.android.gms:play-services-nearby:19.3.0'
+}

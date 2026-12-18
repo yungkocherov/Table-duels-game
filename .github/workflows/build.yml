@@ -1,0 +1,53 @@
+name: Сборка APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    name: Автотесты игры
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Установить Playwright
+        working-directory: tests
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Прогнать партии на двух виртуальных телефонах
+        working-directory: tests
+        run: node run.js
+
+  apk:
+    name: Собрать и выложить APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Собрать APK
+        run: ./gradlew --no-daemon assembleRelease -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+      - name: Назвать файл
+        run: cp app/build/outputs/apk/release/app-release.apk table-duel-1.0.${{ github.run_number }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: table-duel-apk
+          path: table-duel-*.apk
+      - name: Выложить в Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" table-duel-*.apk \
+            --title "Дуэль за столиком 1.0.${{ github.run_number }}" \
+            --notes "Скачайте файл .apk ниже на телефон и откройте его, чтобы установить или обновить игру. Сборка из коммита ${{ github.sha }}."

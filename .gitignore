@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+node_modules/
+tests/out/
+tests/package-lock.json
+tools/sources/*/
+tools/geo/node_modules/
+*.iml
+.idea/
