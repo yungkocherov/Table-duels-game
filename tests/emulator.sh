@@ -11,7 +11,15 @@ fail=0
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
 see()  { shot "$1"; dump "$1"; sleep 1; dump "$1"; }
-has()  { if grep -q "$2" "$OUT/$1.xml" 2>/dev/null; then echo "ok   $3"; else echo "FAIL $3"; fail=1; fi; }
+# Заглавные буквы в стилях доходят до снимка экрана как есть, поэтому регистр не учитываем.
+# Снимок экрана иногда отстаёт от картинки, поэтому делаем несколько попыток.
+has()  {
+  for attempt in 1 2 3 4 5; do
+    if grep -q -i "$2" "$OUT/$1.xml" 2>/dev/null; then echo "ok   $3"; return; fi
+    sleep 2; dump "$1"
+  done
+  echo "FAIL $3"; fail=1
+}
 tap()  { python3 tests/uitap.py "$OUT/$1.xml" "$2" ${3:-} || fail=1; }
 
 adb install -r "$APK" || { echo "FAIL установка APK"; exit 1; }

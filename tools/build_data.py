@@ -56,18 +56,19 @@ for q in uq:
     if topic in ('LIT','HIST'): continue
     fix=lambda s: s.replace('—','-').replace('–','-')
     out[topic].append([fix(t)]+[fix(o) for o in opts]+[LAT[c],q['lvl']])
-rnd=random.Random(20261217)
+# Вопросы, убранные вручную после вычитки тем (по началу текста вопроса), см. blocklist.txt
+import os
+BLOCK=[l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'blocklist.txt'),encoding='utf-8') if l.strip() and not l.startswith('#')]
 ORDER=['Кино','Сериалы','Мультфильмы','Игры','Наука и космос','Техника и технологии','Животные','Растения','Грибы','География','Еда и напитки','Музыка','Спорт','Слова и выражения','Обо всём']
 topics=[]
 for name in ORDER:
-    pool=out[name]
-    if len(pool)<=120: qs=sorted(pool,key=lambda x:x[0])
-    else:
-        qs=[]
-        for l,cap in ((1,70),(2,230)):
-            p=sorted([x for x in pool if x[6]==l],key=lambda x:x[0]); rnd.shuffle(p); qs+=p[:cap]
+    pool=[x for x in out[name] if not any(x[0].startswith(b) for b in BLOCK)]
+    # в больших темах сложный уровень не берём: игра задумана лёгкой; в маленьких берём всё, что есть
+    if len(pool)>150: pool=[x for x in pool if x[6]<3]
+    qs=sorted(pool,key=lambda x:(x[6],x[0]))
     topics.append({'name':name,'q':qs})
-    print(name,len(pool),'->',len(qs),dict(collections.Counter(x[6] for x in qs)))
+    print(name,len(out[name]),'->',len(qs),dict(collections.Counter(x[6] for x in qs)))
+print('всего вопросов викторины',sum(len(t['q']) for t in topics))
 BASE=open(sys.argv[4],encoding='utf-8').read().split()
 words=[{'base':b,'subs':' '.join(subs[b])} for b in BASE]
 countries=json.load(open(sys.argv[5],encoding='utf-8'))

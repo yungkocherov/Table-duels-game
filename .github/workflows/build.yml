@@ -75,7 +75,9 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash tests/emulator.sh table-duel-*.apk
+          script: |
+            bash tests/emulator.sh table-duel-*.apk
+            bash tests/emulator_pair.sh table-duel-*.apk
       - name: Сохранить скриншоты в ветку ci-screens
         if: always()
         run: |

@@ -141,11 +141,39 @@ for(const [en,ru,reg,tier] of L){
   d3.geoPath(proj,ctx)(geom);
   const good=rings.filter(r=>{ if(r.length<3) return false; const xs=r.map(p=>p[0]),ys=r.map(p=>p[1]); return (Math.max(...xs)-Math.min(...xs))>=3||(Math.max(...ys)-Math.min(...ys))>=3; });
   const d=good.map(r=>'M'+r.map(p=>p[0]+','+p[1]).join(' ')+'Z').join('');
-  out.push({n:ru,r:reg,t:+tier,d});
+  out.push({en:en,n:ru,r:reg,t:+tier,d});
   if(false) console.log(en,'polys',ps.length,'kept',keep.length,'rings',good.length,'bytes',d.length);
 }
-fs.writeFileSync(process.argv[2],JSON.stringify(out));
-console.log('countries',out.length,'bytes',fs.statSync(process.argv[2]).size, 'tier1',out.filter(x=>x.t===1).length);
+// ---- все страны ООН: название, регион, флаг, столица; контур есть только у стран из списка выше ----
+const wc=require('world-countries');
+const ruNames=require('i18n-iso-countries/langs/ru.json').countries;
+const flagSvg=require('country-flag-icons/string/3x2');
+const capitals=JSON.parse(fs.readFileSync(require('path').join(__dirname,'capitals_ru.json'),'utf8'));
+const NAME_FIX={CN:'Китай',KR:'Южная Корея',KP:'Северная Корея',RU:'Россия',CD:'ДР Конго',CG:'Республика Конго',DO:'Доминикана',PG:'Папуа - Новая Гвинея',MD:'Молдавия',SC:'Сейшелы',BS:'Багамы'};
+const REG={Europe:'EU',Asia:'AS',Africa:'AF',Americas:'AM',Oceania:'OC'};
+const byNum={}; for(const c of wc) byNum[String(+c.ccn3)]=c;
+const outlineByIso={};
+for(const o of out){
+  const f=feats.find(x=>x.properties.name===o.en);
+  const c=byNum[String(+f.id)];
+  if(!c) throw new Error('нет кода страны для '+o.en);
+  outlineByIso[c.cca2]=o;
+}
+const all=[];
+for(const c of wc.filter(x=>x.unMember).sort((a,b)=>a.cca2<b.cca2?-1:1)){
+  const o=outlineByIso[c.cca2];
+  let name=o?o.n:(NAME_FIX[c.cca2]||ruNames[c.cca2]); if(Array.isArray(name)) name=name[0];
+  if(!name||/[—–]/.test(name)) throw new Error('плохое название: '+c.cca2+' '+name);
+  const rec={n:name,r:REG[c.region],t:o?o.t:3,f:flagSvg[c.cca2]};
+  if(!rec.r||!rec.f) throw new Error('нет региона или флага: '+c.cca2);
+  if(capitals[c.cca2]&&capitals[c.cca2]!==name) rec.c=capitals[c.cca2];
+  if(o) rec.d=o.d;
+  all.push(rec);
+}
+fs.writeFileSync(process.argv[2],JSON.stringify(all));
+console.log('all',all.length,'outlines',all.filter(x=>x.d).length,'capitals',all.filter(x=>x.c).length,'flags bytes',all.reduce((s,x)=>s+x.f.length,0));
+
+console.log('outlines',out.length,'bytes',fs.statSync(process.argv[2]).size,'tier1',out.filter(x=>x.t===1).length);
 // preview sheet
 const cells=out.map(c=>`<figure><svg viewBox="0 0 ${B} ${B}"><path d="${c.d}"/></svg><figcaption>${c.n}</figcaption></figure>`).join('');
 fs.writeFileSync(process.argv[3],`<!doctype html><meta charset="utf-8"><style>body{margin:8px;font:11px sans-serif;display:grid;grid-template-columns:repeat(15,1fr);gap:4px}figure{margin:0;text-align:center}svg{width:100%;display:block}path{fill:#333}</style>${cells}`);

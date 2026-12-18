@@ -179,6 +179,25 @@ let URL = '';
     await ctx.close();
   }
 
+  console.log('--- 4. Темы про страны: флаги и столицы');
+  {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }); await ctx.addInitScript(SKEW);
+    const play = async (code, topic) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push('geo: ' + e)); await p.goto(URL); await p.waitForSelector('#play'); await p.fill('#code', code); await p.click('#play'); await p.waitForSelector('.tgrid'); await p.click('.tgrid .opt:text-is("' + topic + '")'); await p.waitForSelector('#opt0', { timeout: 10000 }); return p; };
+    const F = await play('5151', 'Флаги');
+    await F.waitForFunction(() => { const i = document.querySelector('img.flag'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 });
+    const fo = await F.$$eval('.opts .opt', e => e.map(x => x.firstChild.textContent));
+    ok(new Set(fo).size === 4, 'флаг нарисован, четыре разных варианта: ' + fo.join(', '));
+    await F.screenshot({ path: path.join(OUT, 'flag.png') });
+    const C = await play('5152', 'Столицы');
+    const ct = await C.textContent('.qtext'), co = await C.$$eval('.opts .opt', e => e.map(x => x.firstChild.textContent));
+    ok(ct.includes('какая столица') && new Set(co).size === 4, 'вопрос про столицу: ' + ct + ' ' + co.join(', '));
+    const nums = await C.evaluate(() => (window.DUEL_NUMS || []).length + (window.DUEL_NUMS_DATA || []).length);
+    ok(nums >= 170, 'числовых вопросов: ' + nums);
+    const stats = await C.evaluate(async () => { const d = await (await fetch('data.json')).json(); return { q: d.topics.reduce((s, t) => s + t.q.length, 0), w: d.words.length, c: d.countries.length }; });
+    ok(stats.q > 8000 && stats.w >= 150 && stats.c >= 190, 'наполнение: вопросов ' + stats.q + ', слов ' + stats.w + ', стран ' + stats.c);
+    await ctx.close();
+  }
+
   ok(errs.length === 0, 'ошибок в консоли нет' + (errs.length ? ': ' + errs.join(' ; ') : ''));
   await b.close(); server.close();
   console.log(failed ? '\nПРОВАЛЕНО: ' + failed : '\nВСЕ ТЕСТЫ ПРОШЛИ');

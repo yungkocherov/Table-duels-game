@@ -8,11 +8,16 @@
  */
 (function(){
 'use strict';
-var APP_V='1.0';
+var APP_V='1.1';
 var $app=document.getElementById('app');
-var NUMS=window.DUEL_NUMS, Link=window.DuelLink;
+var NUMS=window.DUEL_NUMS.concat(window.DUEL_NUMS_DATA||[]), Link=window.DuelLink;
 var DATA=null;
-var GEO='Страны по контуру';
+var GEO='Страны по контуру', FLAGS='Флаги', CAPS='Столицы';
+/* Темы про страны: какое поле страны нужно, ключ памяти сыгранного и сколько стран какой известности брать */
+var SPECIAL={};
+SPECIAL[GEO]={attr:'d',key:'c',plan:[[1,3],[2,2]]};
+SPECIAL[FLAGS]={attr:'f',key:'f',plan:[[1,2],[2,2],[3,1]]};
+SPECIAL[CAPS]={attr:'c',key:'k',plan:[[1,2],[2,3]]};
 var QUIZ_N=5, QUIZ_SEC=15, WORD_SEC=90, NUM_N=5, NUM_SEC=25;
 var WORD_PTS={3:20,4:40,5:70,6:110,7:160};
 var UNIQUE_BONUS=0.5;
@@ -114,8 +119,8 @@ function choose(key,pool,n,r,seeded){
 function topicByName(name){ for(var i=0;i<DATA.topics.length;i++) if(DATA.topics[i].name===name) return DATA.topics[i]; return null; }
 function topicNames(){
   var names=[];
-  DATA.topics.forEach(function(t){ names.push(t.name); if(t.name==='География') names.push(GEO); });
-  if(names.indexOf(GEO)<0) names.push(GEO);
+  DATA.topics.forEach(function(t){ names.push(t.name); if(t.name==='География') names.push(GEO,FLAGS,CAPS); });
+  if(names.indexOf(GEO)<0) names.push(GEO,FLAGS,CAPS);
   return names;
 }
 /* План партии (слово и числовые вопросы) составляет ведущий и отправляет второму телефону.
@@ -134,12 +139,16 @@ function markPlan(p){ markSeen('w',[p.w]); markSeen('n',p.n); }
 /* Вопросы раунда викторины выбирает тот, кто выбирает тему */
 function chooseQuiz(name,k,seeded){
   var r=seeded?rng(G.code+':quiz:'+k+':'+name):Math.random;
-  if(name===GEO){
-    var C=DATA.countries;
-    var t1=idxWhere(C,function(c){return c.t===1;}), t2=idxWhere(C,function(c){return c.t===2;});
-    return choose('c',t1,3,r,seeded).concat(choose('c',t2,2,r,seeded)).map(function(ci){
-      var others=pick(idxWhere(C,function(x){ return x.r===C[ci].r&&x!==C[ci]; }),3,r);
-      return [ci].concat(pick([ci].concat(others),4,r));
+  var sp=SPECIAL[name];
+  if(sp){
+    var C=DATA.countries, withAttr=idxWhere(C,function(c){ return !!c[sp.attr]; }), chosen=[];
+    sp.plan.forEach(function(step){
+      chosen=chosen.concat(choose(sp.key,withAttr.filter(function(i){ return C[i].t===step[0]; }),step[1],r,seeded));
+    });
+    return chosen.map(function(ci){
+      var pool=withAttr.filter(function(i){ return i!==ci&&C[i].r===C[ci].r; });
+      if(pool.length<3) pool=withAttr.filter(function(i){ return i!==ci; });
+      return [ci].concat(pick([ci].concat(pick(pool,3,r)),4,r));
     });
   }
   var t=topicByName(name), key='q:'+name;
@@ -148,25 +157,28 @@ function chooseQuiz(name,k,seeded){
 }
 function validRq(name,rq){
   if(!Array.isArray(rq)||rq.length!==QUIZ_N) return false;
-  if(name===GEO){
+  var sp=SPECIAL[name];
+  if(sp){
     return rq.every(function(it){
-      return Array.isArray(it)&&it.length===5&&it.every(function(i){ return isIdx(i,DATA.countries.length); })&&it.slice(1).indexOf(it[0])>=0;
+      return Array.isArray(it)&&it.length===5&&it.every(function(i){ return isIdx(i,DATA.countries.length)&&!!DATA.countries[i][sp.attr]; })&&it.slice(1).indexOf(it[0])>=0;
     });
   }
   var t=topicByName(name);
   return !!t&&rq.every(function(i){ return isIdx(i,t.q.length); });
 }
 function markRq(name,rq){
-  if(name===GEO) markSeen('c',rq.map(function(it){ return it[0]; }));
+  if(SPECIAL[name]) markSeen(SPECIAL[name].key,rq.map(function(it){ return it[0]; }));
   else markSeen('q:'+name,rq);
 }
 function quizSet(k){
   var name=G.tp[k], rq=G.rq[k];
-  if(name===GEO){
+  if(SPECIAL[name]){
     var C=DATA.countries;
     return rq.map(function(it){
-      var o=it.slice(1);
-      return ['Какая это страна?',C[o[0]].n,C[o[1]].n,C[o[2]].n,C[o[3]].n,o.indexOf(it[0]),C[it[0]].t,C[it[0]].d];
+      var o=it.slice(1), c=C[it[0]], right=o.indexOf(it[0]);
+      if(name===CAPS) return [c.n+': какая столица?',C[o[0]].c,C[o[1]].c,C[o[2]].c,C[o[3]].c,right,c.t,null];
+      var media=name===GEO?{k:'shape',v:c.d,label:'Контур страны'}:{k:'flag',v:c.f,label:'Флаг'};
+      return [name===GEO?'Какая это страна?':'Чей это флаг?',C[o[0]].n,C[o[1]].n,C[o[2]].n,C[o[3]].n,right,c.t,media];
     });
   }
   var t=topicByName(name);
@@ -459,6 +471,11 @@ function shape(d){
   el.setAttribute('viewBox','0 0 320 320'); el.setAttribute('class','shape'); el.setAttribute('role','img'); el.setAttribute('aria-label','Контур страны');
   p.setAttribute('d',d); el.appendChild(p); return el;
 }
+function mediaEl(m){
+  if(m.k==='shape') return shape(m.v);
+  /* флаг показываем картинкой: так разметка из набора флагов не может ничего выполнить на странице */
+  return h('img',{class:'flag',alt:'Флаг страны',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(m.v)});
+}
 function pickTopic(k){
   var started=false, asPicker=false, roundNo=k?3:1;
   function adopt(){
@@ -549,7 +566,7 @@ function quizQ(k,i){
   })(j);
   show(strip(),
     h('div',{class:'stack'}, h('span',{class:'eyebrow',text:name+', вопрос '+(i+1)+' из '+qs.length}), row),
-    h('p',{class:'qtext'+(q[7]?' short':''),text:q[0]}), q[7]?shape(q[7]):null, box, flash, flash2, h('div',{class:'grow'}));
+    h('p',{class:'qtext'+(q[7]?' short':''),text:q[0]}), q[7]?mediaEl(q[7]):null, box, flash, flash2, h('div',{class:'grow'}));
   if(G.qa[k].length>i){ row.update(0,0); afterAnswer(0); }
   else left=startTimer(QUIZ_SEC,stageLeft(QUIZ_SEC),row.update,function(){answer(-1);});
 }
@@ -566,7 +583,7 @@ function sumQuiz(k){
     var c=G.qa[k][i], pc=(P&&P.qa[k].length>i)?P.qa[k][i]:null;
     function pill(who,ch){ return h('span',{class:'pill '+(ch===q[5]?'good':'bad'),text:who+': '+(ch===null||ch===undefined||ch<0?'нет ответа':q[1+ch])}); }
     return h('div',{class:'srow'},
-      h('div',{class:'q',text:(i+1)+'. '+(q[7]?'Контур страны':q[0])}),
+      h('div',{class:'q',text:(i+1)+'. '+(q[7]?q[7].label:q[0])}),
       h('div',{class:'a',text:'Ответ: '+q[1+q[5]]}),
       h('div',{class:'pills'}, pill('Я',c), P?pill(pname(P),pc):null));
   });
