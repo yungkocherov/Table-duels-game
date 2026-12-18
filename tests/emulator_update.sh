@@ -24,7 +24,9 @@ for i in $(seq 1 30); do
   [ -z "$first" ] && [ -n "$seen" ] && first="$seen"
   if grep -q -i "Версия $EXPECT\." "$OUT/update.xml" 2>/dev/null; then result="ОБНОВИЛАСЬ САМА до $EXPECT (при запуске была: $first)"; break; fi
 done
-echo "обновление без переустановки: $result"
+# Номер установленного APK должен остаться 1: значит, новая версия пришла именно обновлением, а не установкой
+installed=$(adb -s "$D" shell dumpsys package "$PKG" | grep -o "versionCode=[0-9]*" | head -1)
+echo "обновление без переустановки: $result; установленный APK: $installed"
 adb -s "$D" exec-out screencap -p > "$OUT/update.png"
 adb -s "$D" logcat -d | grep -i -E "tableduel|AndroidRuntime|chromium" | tail -40 > "$OUT/update_logcat.txt" || true
 exit 0

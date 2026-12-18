@@ -58,6 +58,8 @@ else
   echo "инфо: диалог разрешений не показан (см. скриншот 6_permission)"
 fi
 adb logcat -d | grep -i -E "chromium|tableduel|AndroidRuntime|NearbyConnections" | tail -80 > "$OUT/logcat.txt" || true
-grep -i -E "Uncaught|FATAL EXCEPTION" "$OUT/logcat.txt" && { echo "FAIL ошибки в журнале приложения"; fail=1; } || echo "ok   ошибок в журнале приложения нет"
+# Ищем только сбои самой игры: падение её процесса или ошибку JavaScript на странице.
+# Чужие трассировки (например, от служебных команд эмулятора) в журнал тоже попадают.
+grep -E "Process: $PKG|chromium.*Uncaught" "$OUT/logcat.txt" && { echo "FAIL ошибки в журнале приложения"; fail=1; } || echo "ok   ошибок в журнале приложения нет"
 echo "итог: fail=$fail"
 exit $fail
