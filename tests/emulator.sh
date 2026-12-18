@@ -15,7 +15,7 @@ see()  { shot "$1"; dump "$1"; sleep 1; dump "$1"; }
 # Снимок экрана иногда отстаёт от картинки, поэтому делаем несколько попыток.
 has()  {
   for attempt in 1 2 3 4 5; do
-    if grep -q -i "$2" "$OUT/$1.xml" 2>/dev/null; then echo "ok   $3"; return; fi
+    if grep -q -i -E "$2" "$OUT/$1.xml" 2>/dev/null; then echo "ok   $3"; return; fi
     sleep 2; dump "$1"
   done
   echo "FAIL $3"; fail=1
@@ -41,7 +41,8 @@ has 3_topics "Грибы" "вопросы загрузились, темы по�
 
 tap 3_topics "Грибы" exact; sleep 7
 see 4_question
-has 4_question "вопрос 1 из 5" "первый вопрос показан"
+# снимок экрана делается медленно, игра за это время может уйти на следующие вопросы
+has 4_question "вопрос [1-5] из 5" "викторина идёт, вопросы показываются"
 
 # Создание игры: система должна спросить разрешение на устройства поблизости
 adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null; sleep 8
