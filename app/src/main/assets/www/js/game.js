@@ -296,7 +296,7 @@ function keepAwake(){ try{ if(navigator.wakeLock&&!wake) navigator.wakeLock.requ
 
 /* ---------- каркас шагов ---------- */
 function enter(st){
-  stopTimer(); epoch++; cur=null;
+  stopTimer(); epoch++; cur=null; atHome=false;
   G.st=st; publish();
   if(st===ST.LOBBY) return lobby();
   if(st===ST.PICK0) return pickTopic(0);
@@ -345,6 +345,30 @@ function seriesLine(){
     h('button',{class:'linkbtn',id:'series-reset',onclick:function(e){ lsSet('duel-series',{w:0,l:0,d:0}); e.target.parentNode.remove(); }},'Сбросить'));
 }
 
+/* ---------- обновления (только в приложении) ----------
+   Оболочка сама проверяет GitHub при запуске. Сюда приходит одно из двух:
+   {kind:'web',state:'ready'}  новая версия игры уже скачана, осталось на неё перейти;
+   {kind:'apk',state:...}      вышла новая версия самого приложения, нужна установка. */
+var upd=null, atHome=false;
+function updateSlot(){
+  var slot=document.getElementById('updslot'), A=window.AndroidLink;
+  if(!slot) return;
+  if(!upd||upd.kind!=='apk'||!A||!A.installUpdate){ slot.replaceChildren(); return; }
+  var text=upd.state==='downloading'?'Скачиваю обновление '+upd.version+'...'
+    :upd.state==='ready'?'Обновление скачано. В окне установщика нажмите «Обновить».'
+    :upd.state==='error'?'Не получилось скачать обновление. Проверьте интернет и попробуйте ещё раз.'
+    :'Вышла новая версия приложения: '+upd.version+'.';
+  var btn=upd.state==='downloading'?null:h('button',{class:'btn primary',id:'doupdate',onclick:function(){ A.installUpdate(); }},upd.state==='ready'?'Открыть установщик ещё раз':'Обновить');
+  slot.replaceChildren(h('div',{class:'banner',id:'updbanner'}, h('span',{class:'eyebrow',text:'Обновление'}), h('span',{text:text}), btn));
+}
+function handleUpdate(){
+  var A=window.AndroidLink;
+  if(!upd||!atHome||G) return;
+  if(upd.kind==='web'&&upd.state==='ready'&&A&&A.applyUpdate){ upd=null; toast('Игра обновилась'); A.applyUpdate(); return; }
+  updateSlot();
+}
+window.__nativeUpdate=function(json){ try{ var o=JSON.parse(json); if(o&&typeof o==='object'){ upd={kind:String(o.kind),state:String(o.state),version:String(o.version||'').slice(0,20)}; handleUpdate(); } }catch(e){} };
+
 /* ---------- главный экран ---------- */
 function nameInput(){
   var el=h('input',{id:'name',type:'text',maxlength:'12',autocomplete:'off','aria-label':'Ваше имя',placeholder:'Ваше имя (увидит соперник)',value:myName});
@@ -371,7 +395,7 @@ function home(){
 }
 /* Приложение: один создаёт игру, второй находит её поблизости */
 function nativeHome(){
-  show(headBlock(),
+  show(headBlock(), h('div',{id:'updslot'}),
     h('ol',{class:'how'},
       h('li',null,h('b',{text:'Один создаёт игру, второй находит.'}),' Телефоны должны лежать рядом, интернет не нужен.'),
       h('li',null,h('b',{text:'Играете одновременно.'}),' Викторина, слова, ещё викторина, числа. После каждого вопроса видно, кто что ответил.'),
@@ -384,9 +408,10 @@ function nativeHome(){
       resumeButton(), seriesLine(),
       h('button',{class:'linkbtn',id:'bycode',onclick:function(){ codeHome(true); }},'Играть без связи, по общему коду')),
     h('p',{class:'credit',text:CREDIT+' Версия '+appVersion()+'.'}));
+  atHome=true; handleUpdate();
 }
 function nearby(mode){
-  stopTimer(); epoch++; G=null;
+  stopTimer(); epoch++; G=null; atHome=false;
   var msg=h('p',{class:'wait',id:'linkmsg'}), list=h('div',{class:'stack',id:'found'}), started=false;
   function begin(){ if(mode==='host') Link.host(myName||'Игрок'); else Link.join(myName||'Игрок'); }
   function check(){
@@ -422,7 +447,7 @@ function nearby(mode){
 }
 /* Страница в браузере или игра без связи: оба вводят один код */
 function codeHome(forceSolo){
-  stopTimer(); epoch++; G=null;
+  stopTimer(); epoch++; G=null; atHome=false;
   var input=h('input',{id:'code',type:'text',inputmode:'numeric',maxlength:'4',autocomplete:'off','aria-label':'Код партии',value:randomCode()});
   var msg=h('p',{class:'flash bad'}), net=h('p',{class:'small muted',id:'net'});
   function linked(){ return !forceSolo&&Link.kind==='room'&&Link.state()!=='off'; }
@@ -468,7 +493,7 @@ function lobby(){
     if(alone()){ msg.textContent='Связи между телефонами нет. Можно играть без связи: вопросы совпадут по коду, счёт сравните сами.'; return; }
     var P=partner();
     if(!P){ msg.textContent=Link.kind==='native'?'Соединение есть. Начинаем партию...':'Ждём второго игрока. Пусть введёт код '+G.code+' и нажмёт «Играть».'; return; }
-    if(P.v!==APP_V){ msg.textContent='У соперника другая версия игры. Обновите игру на обоих телефонах.'; return; }
+    if(P.v!==APP_V){ msg.textContent='У соперника другая версия игры. Откройте игру на обоих телефонах с интернетом: она обновится сама.'; return; }
     if(P.rn===G.rn){ G.rn=1+Math.floor(Math.random()*1e9); publish(); return; }
     var gid=Math.max(G.rn,P.rn), fresh=G.gid!==gid;
     G.gid=gid;
@@ -930,6 +955,8 @@ function boot(hot){
     DATA=d;
     if(valid(hot)&&hot.pl&&hot.st>ST.LOBBY&&hot.st<ST.FINAL){ G=hot; enter(G.st); }
     else home();
+    /* сообщаем оболочке, что эта версия игры запустилась: иначе она откатит скачанное обновление */
+    try{ if(window.AndroidLink&&window.AndroidLink.bootOk) window.AndroidLink.bootOk(); }catch(e){}
   }).catch(function(){
     show(h('h2',{text:'Вопросы не загрузились'}), h('p',{class:'muted',text:'Попробуйте ещё раз.'}),
       h('button',{class:'btn primary',id:'retry',onclick:function(){ show(h('p',{class:'muted',text:'Загружаю вопросы...'})); boot(hot); }},'Повторить'));

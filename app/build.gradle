@@ -5,6 +5,9 @@ plugins {
 // Номер версии приходит из GitHub Actions: -PversionCode=<номер сборки>
 def vCode = (project.findProperty('versionCode') ?: '1') as Integer
 def vName = project.findProperty('versionName') ?: '1.0.0'
+// Версия оболочки: увеличивается вручную, когда меняется Java-код, манифест или зависимости.
+// Пока она не выросла, обновления приходят в приложение сами, без нового APK.
+def nativeVersion = file('native_version.txt').text.trim() as Integer
 
 android {
     namespace 'com.yungkocherov.tableduel'
@@ -17,6 +20,10 @@ android {
         targetSdk 34
         versionCode vCode
         versionName vName
+        buildConfigField 'int', 'NATIVE_VERSION', "${nativeVersion}"
+    }
+    buildFeatures {
+        buildConfig true
     }
 
     // Один и тот же ключ для всех сборок, чтобы новая версия ставилась поверх старой.
@@ -49,6 +56,7 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'com.google.android.gms:play-services-nearby:19.3.0'
 }

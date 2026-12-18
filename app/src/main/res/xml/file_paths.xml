@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Единственный файл, которым приложение делится с системой: скачанный APK обновления -->
+<paths>
+    <cache-path name="update" path="update/" />
+</paths>

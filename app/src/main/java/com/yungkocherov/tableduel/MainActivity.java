@@ -3,7 +3,6 @@ package com.yungkocherov.tableduel;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,6 +19,7 @@ import androidx.webkit.WebViewAssetLoader;
 
 import org.json.JSONObject;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,8 +36,12 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private NearbyLink link;
+    private Updater updater;
     private String pendingMode;
     private String pendingName;
+    /** Версия папки www, из которой сейчас показана игра (скачанная или встроенная в APK). */
+    private int servedVersion;
+    private volatile boolean bootOk;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -56,12 +60,20 @@ public class MainActivity extends Activity {
         settings.setTextZoom(100);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
-        // Файлы игры отдаются с https-адреса, чтобы работали fetch и localStorage. В интернет ничего не уходит.
-        final WebViewAssetLoader assets = new WebViewAssetLoader.Builder()
-                .setDomain(HOST)
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-                .build();
+        // Файлы игры отдаются с https-адреса, чтобы работали fetch и localStorage.
+        // Берутся из скачанного обновления, если оно есть, иначе из самого APK. Адрес страницы один и тот же.
+        final int downloaded = Updater.downloadedVersion(this);
+        servedVersion = downloaded > 0 ? downloaded : BuildConfig.VERSION_CODE;
+        WebViewAssetLoader.Builder loader = new WebViewAssetLoader.Builder().setDomain(HOST);
+        if (downloaded > 0) {
+            File bundle = Updater.bundleDir(this, downloaded);
+            loader.addPathHandler("/assets/www/", new WebViewAssetLoader.InternalStoragePathHandler(this, bundle));
+        } else {
+            loader.addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this));
+        }
+        final WebViewAssetLoader assets = loader.build();
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -75,8 +87,22 @@ public class MainActivity extends Activity {
         });
 
         link = new NearbyLink(this, this::emit);
+        updater = new Updater(this, json -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.__nativeUpdate&&window.__nativeUpdate(" + JSONObject.quote(json) + ")", null);
+        }));
         web.addJavascriptInterface(new Bridge(), "AndroidLink");
         web.loadUrl(START_URL);
+
+        // Если скачанное обновление не смогло запуститься, возвращаемся к версии из APK
+        if (downloaded > 0) {
+            web.postDelayed(() -> {
+                if (!bootOk && web != null) {
+                    Updater.discard(this, downloaded);
+                    recreate();
+                }
+            }, 12000);
+        }
+        updater.check();
     }
 
     /** Событие связи в игру: window.__nativeLink(имя, json). */
@@ -110,14 +136,30 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> link.stop());
         }
 
+        /** Версия игры на экране: меняется и при тихом обновлении, и при установке нового APK. */
         @JavascriptInterface
         public String version() {
-            try {
-                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-                return info.versionName;
-            } catch (PackageManager.NameNotFoundException e) {
-                return "";
-            }
+            return "1.0." + servedVersion;
+        }
+
+        /** Игра сообщает, что загрузилась и показала первый экран. */
+        @JavascriptInterface
+        public void bootOk() {
+            bootOk = true;
+        }
+
+        /** Перейти на скачанное обновление: окно пересоздаётся и открывает новую папку www. */
+        @JavascriptInterface
+        public void applyUpdate() {
+            runOnUiThread(() -> {
+                if (Updater.webVersion(MainActivity.this) != servedVersion) recreate();
+            });
+        }
+
+        /** Скачать новый APK и открыть установщик. */
+        @JavascriptInterface
+        public void installUpdate() {
+            updater.installApk(MainActivity.this);
         }
     }
 

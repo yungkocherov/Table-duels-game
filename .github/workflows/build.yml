@@ -36,21 +36,35 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Собрать старую версию для проверки обновления
+        run: |
+          ./gradlew --no-daemon assembleRelease -PversionCode=1 -PversionName=1.0.1
+          cp app/build/outputs/apk/release/app-release.apk old.apk
       - name: Собрать APK
         run: ./gradlew --no-daemon assembleRelease -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
-      - name: Назвать файл
-        run: cp app/build/outputs/apk/release/app-release.apk table-duel-1.0.${{ github.run_number }}.apk
+      - name: Подготовить файлы релиза
+        run: |
+          V=1.0.${{ github.run_number }}
+          cp app/build/outputs/apk/release/app-release.apk "table-duel-$V.apk"
+          (cd app/src/main/assets/www && zip -q -r "$GITHUB_WORKSPACE/www-$V.zip" .)
+          SHA=$(sha256sum "www-$V.zip" | cut -d' ' -f1)
+          NATIVE=$(tr -d '[:space:]' < app/native_version.txt)
+          printf '{"version":%s,"native":%s,"www":"www-%s.zip","apk":"table-duel-%s.apk","sha256":"%s"}\n' "${{ github.run_number }}" "$NATIVE" "$V" "$V" "$SHA" > update.json
+          cat update.json
       - uses: actions/upload-artifact@v4
         with:
           name: table-duel-apk
-          path: table-duel-*.apk
+          path: |
+            table-duel-*.apk
+            old.apk
       - name: Выложить в Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" table-duel-*.apk \
-            --title "Дуэль за столиком 1.0.${{ github.run_number }}" \
-            --notes "Скачайте файл .apk ниже на телефон и откройте его, чтобы установить или обновить игру. Сборка из коммита ${{ github.sha }}."
+          V=1.0.${{ github.run_number }}
+          gh release create "v$V" "table-duel-$V.apk" "www-$V.zip" update.json \
+            --title "Дуэль за столиком $V" \
+            --notes "Чтобы установить игру, скачайте файл table-duel-$V.apk на телефон и откройте его. Установленная игра обновляется сама: файлы www и update.json нужны для этого. Сборка из коммита ${{ github.sha }}."
 
   emulator:
     name: Запуск на эмуляторе Android
@@ -75,7 +89,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash tests/emulator.sh table-duel-*.apk; R=$?; bash tests/emulator_pair.sh table-duel-*.apk; exit $R
+          script: bash tests/emulator.sh table-duel-*.apk; R=$?; bash tests/emulator_pair.sh table-duel-*.apk; bash tests/emulator_update.sh old.apk ${{ github.run_number }}; exit $R
       - name: Сохранить скриншоты в ветку ci-screens
         if: always()
         run: |
