@@ -67,6 +67,8 @@ function lsGet(key,def){ try{ var v=JSON.parse(localStorage.getItem(key)||'null'
 function lsSet(key,val){ try{ localStorage.setItem(key,JSON.stringify(val)); }catch(e){} }
 myName=String(lsGet('duel-name','')||'').slice(0,12);
 
+/* Короткая вибрация: в приложении работает, в браузере на компьютере просто ничего не делает */
+function buzz(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){} }
 var toastEl=null;
 function toast(text){
   if(toastEl) toastEl.remove();
@@ -558,6 +560,7 @@ function quizQ(k,i){
     }
     flash.className='flash '+(c===q[5]?'good':'bad');
     flash.textContent=c===q[5]?'Верно, +'+p:(c<0?'Время вышло':'Мимо');
+    buzz(c===q[5]?40:[60,70,60]);
     if(P) flash2.textContent=pname(P)+': '+(pc===null?'нет ответа':pc===q[5]?'верно, +'+(P.qp[k][i]||0):pc<0?'не успел ответить':'мимо');
     later(REVEAL_MS,function(){ enter(i+1<qs.length?st+1:(k?ST.SUM1:ST.SUM0)); });
   }
@@ -629,7 +632,7 @@ function playWords(){
     if(found.indexOf(w)>=0) say('Уже было');
     else if(!valid.has(w)) say(w===base?'Само слово не считается':'Такого слова нет в словаре');
     else {
-      var p=wordPts(w); found.push(w); score+=p; say('Есть, +'+p,true); chip(w);
+      var p=wordPts(w); found.push(w); score+=p; say('Есть, +'+p,true); chip(w); buzz(30);
       G.w.n=found.length; G.w.s=score; G.w.l=found.slice(); publish();
     }
     chosen=[]; paint();
@@ -738,6 +741,7 @@ function numQ(i){
     if(revealed) return; revealed=true; cur=null;
     var g=G.na[i], p=G.np[i], P=partner(), has=!!(P&&P.na.length>i), pg=has?P.na[i]:null, pp=has?(P.np[i]||0):0;
     lost(P);
+    buzz(p>=100?40:p>0?25:[60,70,60]);
     var closer=null;
     if(has){
       var dm=g===null?Infinity:Math.abs(g-q[1]), dp=pg===null?Infinity:Math.abs(pg-q[1]);
