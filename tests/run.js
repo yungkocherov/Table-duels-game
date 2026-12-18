@@ -44,6 +44,9 @@ const ROOM = `(function(){
   window.claude={use:n=>new Promise(r=>setTimeout(()=>r(n==='room'?room:null),200))};
   setTimeout(()=>bc.postMessage({t:'hello'}),300);
 })();`;
+// ONLY=1,5 node run.js запускает только выбранные блоки
+const ONLY = process.env.ONLY;
+const want = n => !ONLY || ONLY.split(',').includes(String(n));
 let failed = 0;
 function ok(cond, what) { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) failed++; }
 const eyebrow = (p, text) => p.waitForFunction(t => { const e = document.querySelector('.eyebrow'); return e && e.textContent.includes(t); }, text, { timeout: 25000 });
@@ -87,8 +90,8 @@ let URL = '';
   await new Promise(r => server.listen(0, r)); URL = 'http://localhost:' + server.address().port + '/index.html';
   const b = await chromium.launch(); const errs = [];
 
-  console.log('--- 1. Приложение: хост рядом, полная партия');
-  {
+  if (want(1)) {
+    console.log('--- 1. Приложение: хост рядом, полная партия');
     const { A, B, both } = await nativePair(b, errs);
     const r1 = await pickRound(A, B, 'Грибы');
     ok(r1.picker === A || r1.picker === B, 'тему выбирает один игрок, второй ждёт: «' + r1.waitText + '»');
@@ -148,8 +151,8 @@ let URL = '';
     await A.context().close();
   }
 
-  console.log('--- 2. Игра по коду без связи, перезагрузка посреди вопроса');
-  {
+  if (want(2)) {
+    console.log('--- 2. Игра по коду без связи, перезагрузка посреди вопроса');
     const ctx = await b.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 1 }); await ctx.addInitScript(SKEW);
     const mk = async () => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push('code: ' + e)); await p.goto(URL); await p.waitForSelector('#play'); await p.fill('#code', '4242'); await p.click('#play'); await p.waitForSelector('.tgrid'); return p; };
     const A = await mk(), B = await mk();
@@ -165,8 +168,8 @@ let URL = '';
     await ctx.close();
   }
 
-  console.log('--- 3. Страница в Claude: связь через комнату');
-  {
+  if (want(3)) {
+    console.log('--- 3. Страница в Claude: связь через комнату');
     const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }); await ctx.addInitScript(SKEW + ROOM);
     const mk = async name => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push('room: ' + e)); await p.goto(URL); await p.waitForSelector('#play'); await p.fill('#name', name); await p.waitForFunction(() => document.querySelector('#net').textContent.includes('есть')); return p; };
     const A = await mk('А'), B = await mk('Б');
@@ -179,8 +182,8 @@ let URL = '';
     await ctx.close();
   }
 
-  console.log('--- 4. Темы про страны: флаги и столицы');
-  {
+  if (want(4)) {
+    console.log('--- 4. Темы про страны: флаги и столицы');
     const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }); await ctx.addInitScript(SKEW);
     const play = async (code, topic) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push('geo: ' + e)); await p.goto(URL); await p.waitForSelector('#play'); await p.fill('#code', code); await p.click('#play'); await p.waitForSelector('.tgrid'); await p.click('.tgrid .opt:text-is("' + topic + '")'); await p.waitForSelector('#opt0', { timeout: 10000 }); return p; };
     const F = await play('5151', 'Флаги');
@@ -196,6 +199,43 @@ let URL = '';
     const stats = await C.evaluate(async () => { const d = await (await fetch('data.json')).json(); return { q: d.topics.reduce((s, t) => s + t.q.length, 0), w: d.words.length, c: d.countries.length }; });
     ok(stats.q > 8000 && stats.w >= 150 && stats.c >= 190, 'наполнение: вопросов ' + stats.q + ', слов ' + stats.w + ', стран ' + stats.c);
     await ctx.close();
+  }
+
+  if (want(5)) {
+    console.log('--- 5. Своя игра: ввод ответа, мягкая проверка, зачёт ответа');
+    const answersOf = p => p.evaluate(async () => { const name = document.querySelector('.eyebrow').textContent.split(', вопрос')[0]; const d = await (await fetch('data.json')).json(); return d.si.find(t => t.n === name).q.map(x => x[1]); });
+    // одиночная игра по коду
+    const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }); await ctx.addInitScript(SKEW);
+    const S = await ctx.newPage(); S.on('pageerror', e => errs.push('si: ' + e)); await S.goto(URL); await S.waitForSelector('#play'); await S.fill('#code', '6161'); await S.click('#play'); await S.waitForSelector('.tgrid');
+    await S.click('.tgrid .opt:text-is("Своя игра")'); await S.waitForSelector('#typed', { timeout: 12000 });
+    const ans = await answersOf(S);
+    await S.fill('#typed', '  ' + ans[0].toLowerCase() + '. '); await S.click('#typedok'); await S.waitForSelector('.reveal');
+    ok((await S.textContent('.reveal')).includes('+1'), 'верный ответ в другом регистре засчитан: ' + ans[0]);
+    await S.waitForFunction(() => { const e = document.querySelector('.eyebrow'); return e && e.textContent.includes('вопрос 2') && document.querySelector('#typed'); }, null, { timeout: 12000 });
+    await S.fill('#typed', 'абракадабра'); await S.keyboard.press('Enter'); await S.waitForSelector('#selfgrant');
+    ok((await S.textContent('.reveal')).includes('мимо'), 'неверный ответ не засчитан');
+    await S.click('#selfgrant'); await S.waitForFunction(() => document.querySelector('.reveal').textContent.includes('+100'));
+    ok(true, 'в игре без соперника ответ можно засчитать самому');
+    await S.screenshot({ path: path.join(OUT, 'si.png') });
+    await ctx.close();
+    // вдвоём: соперник засчитывает ответ
+    const { A, B, both } = await nativePair(b, errs);
+    const r = await pickRound(A, B, 'Своя игра');
+    for (const p of both) await p.waitForSelector('#typed', { timeout: 15000 });
+    const a2 = await answersOf(A);
+    await A.fill('#typed', a2[0]); await A.click('#typedok'); await A.waitForTimeout(400);
+    ok(!(await A.$('.reveal')), 'ответ не раскрывается, пока второй печатает');
+    await B.fill('#typed', 'почти то'); await B.click('#typedok');
+    await A.waitForSelector('#grant', { timeout: 8000 }); await A.click('#grant');
+    await B.waitForSelector('.toast', { timeout: 5000 });
+    ok((await B.textContent('.toast')).includes('засчитал'), 'соперник засчитал ответ, второй игрок получил очки');
+    // остальные вопросы пропускаем по времени: у каждого свой таймер, после него пять секунд показа ответа
+    for (let n = 0; n < 6 && !(await B.$('#sheet')); n++) { for (const p of both) await p.evaluate(() => { window.__skew += 31000; }); await B.waitForTimeout(6500); }
+    for (const p of both) await p.waitForSelector('#sheet', { timeout: 20000 });
+    const vs = (await B.$$eval('.vs .n', e => e.map(x => x.textContent))).join(':');
+    ok(vs.startsWith('100'), 'очки за засчитанный ответ попали в итог раунда: ' + vs);
+    await B.screenshot({ path: path.join(OUT, 'si_sheet.png'), fullPage: true });
+    await A.context().close();
   }
 
   ok(errs.length === 0, 'ошибок в консоли нет' + (errs.length ? ': ' + errs.join(' ; ') : ''));

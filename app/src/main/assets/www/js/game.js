@@ -8,11 +8,12 @@
  */
 (function(){
 'use strict';
-var APP_V='1.1';
+var APP_V='1.2';
 var $app=document.getElementById('app');
 var NUMS=window.DUEL_NUMS.concat(window.DUEL_NUMS_DATA||[]), Link=window.DuelLink;
 var DATA=null;
-var GEO='Страны по контуру', FLAGS='Флаги', CAPS='Столицы';
+var GEO='Страны по контуру', FLAGS='Флаги', CAPS='Столицы', SI='Своя игра';
+var TYPED_SEC=30, TYPED_REVEAL_MS=5000;
 /* Темы про страны: какое поле страны нужно, ключ памяти сыгранного и сколько стран какой известности брать */
 var SPECIAL={};
 SPECIAL[GEO]={attr:'d',key:'c',plan:[[1,3],[2,2]]};
@@ -42,6 +43,8 @@ function add(e,c){
   if(Array.isArray(c)){ c.forEach(function(x){add(e,x);}); return; }
   e.appendChild(c.nodeType?c:document.createTextNode(String(c)));
 }
+/* replaceChildren превращает null в текст «null», поэтому пустые места отбрасываем */
+function setKids(el){ el.replaceChildren.apply(el,Array.prototype.slice.call(arguments,1).filter(Boolean)); }
 function show(){ $app.replaceChildren.apply($app,Array.prototype.filter.call(arguments,Boolean)); window.scrollTo(0,0); }
 function hashSeed(str){
   var x=1779033703^str.length;
@@ -123,6 +126,7 @@ function topicNames(){
   var names=[];
   DATA.topics.forEach(function(t){ names.push(t.name); if(t.name==='География') names.push(GEO,FLAGS,CAPS); });
   if(names.indexOf(GEO)<0) names.push(GEO,FLAGS,CAPS);
+  if(DATA.si&&DATA.si.length) names.push(SI);
   return names;
 }
 /* План партии (слово и числовые вопросы) составляет ведущий и отправляет второму телефону.
@@ -141,6 +145,7 @@ function markPlan(p){ markSeen('w',[p.w]); markSeen('n',p.n); }
 /* Вопросы раунда викторины выбирает тот, кто выбирает тему */
 function chooseQuiz(name,k,seeded){
   var r=seeded?rng(G.code+':quiz:'+k+':'+name):Math.random;
+  if(name===SI) return choose('si',DATA.si.map(function(_,i){ return i; }),1,r,seeded);
   var sp=SPECIAL[name];
   if(sp){
     var C=DATA.countries, withAttr=idxWhere(C,function(c){ return !!c[sp.attr]; }), chosen=[];
@@ -158,6 +163,7 @@ function chooseQuiz(name,k,seeded){
   return easy.concat(choose(key,idxWhere(t.q,function(q){return q[6]>1;}),QUIZ_N-easy.length,r,seeded));
 }
 function validRq(name,rq){
+  if(name===SI) return Array.isArray(rq)&&rq.length===1&&isIdx(rq[0],DATA.si.length);
   if(!Array.isArray(rq)||rq.length!==QUIZ_N) return false;
   var sp=SPECIAL[name];
   if(sp){
@@ -169,11 +175,14 @@ function validRq(name,rq){
   return !!t&&rq.every(function(i){ return isIdx(i,t.q.length); });
 }
 function markRq(name,rq){
-  if(SPECIAL[name]) markSeen(SPECIAL[name].key,rq.map(function(it){ return it[0]; }));
+  if(name===SI) markSeen('si',rq);
+  else if(SPECIAL[name]) markSeen(SPECIAL[name].key,rq.map(function(it){ return it[0]; }));
   else markSeen('q:'+name,rq);
 }
 function quizSet(k){
   var name=G.tp[k], rq=G.rq[k];
+  /* «Своя игра»: вариантов нет, ответ печатают. Девятый элемент вопроса - правильный ответ. */
+  if(name===SI) return DATA.si[rq[0]].q.map(function(it,i){ return [it[0],null,null,null,null,-1,i+1,null,it[1]]; });
   if(SPECIAL[name]){
     var C=DATA.countries;
     return rq.map(function(it){
@@ -192,7 +201,7 @@ function numSet(){ return G.pl.n.map(function(i){ return NUMS[i]; }); }
 /* ---------- состояние партии ---------- */
 function newGame(code,solo){
   return {v:3,code:code,gid:0,rn:1+Math.floor(Math.random()*1e9),st:0,solo:!!solo,pl:null,tp:[null,null],rq:[null,null],
-    qa:[[],[]],qp:[[],[]],w:{n:0,s:0,b:0,done:false,l:[]},na:[],np:[],rd:-1,dl:null,counted:false,t:Date.now()};
+    qa:[[],[]],qp:[[],[]],ta:[[],[]],gr:[[],[]],w:{n:0,s:0,b:0,done:false,l:[]},na:[],np:[],rd:-1,dl:null,counted:false,t:Date.now()};
 }
 function scoresOf(x){ return [sum(x.qp[0]),x.w.s+(x.w.b||0),sum(x.qp[1]),sum(x.np)]; }
 function totalOf(x){ return sum(scoresOf(x)); }
@@ -200,8 +209,10 @@ function numOr(x,d){ return (typeof x==='number'&&isFinite(x))?x:d; }
 function numArr(a,n,d){ var o=[]; if(Array.isArray(a)) for(var i=0;i<a.length&&i<n;i++) o.push(numOr(a[i],d)); return o; }
 function san(pr){
   var o={v:String(pr.v||''),g:String(pr.g),gid:numOr(pr.gid,0),nm:String(pr.nm||'').slice(0,12),rn:numOr(pr.rn,0),st:numOr(pr.st,0),rd:numOr(pr.rd,-1),
-    pl:null,tp:[null,null],rq:[null,null],qa:[[],[]],qp:[[],[]],na:[],np:[],w:{n:0,s:0,b:0,done:false,l:[]}};
+    pl:null,tp:[null,null],rq:[null,null],qa:[[],[]],qp:[[],[]],ta:[[],[]],gr:[[],[]],na:[],np:[],w:{n:0,s:0,b:0,done:false,l:[]}};
   var i;
+  if(Array.isArray(pr.ta)) for(i=0;i<2;i++) if(Array.isArray(pr.ta[i])) o.ta[i]=pr.ta[i].slice(0,QUIZ_N).map(function(x){ return String(x==null?'':x).slice(0,40); });
+  if(Array.isArray(pr.gr)) for(i=0;i<2;i++) if(Array.isArray(pr.gr[i])) o.gr[i]=pr.gr[i].slice(0,QUIZ_N).map(function(x){ return x===true; });
   if(pr.pl&&typeof pr.pl==='object') o.pl=pr.pl;
   if(Array.isArray(pr.tp)) for(i=0;i<2;i++) if(typeof pr.tp[i]==='string') o.tp[i]=pr.tp[i];
   if(Array.isArray(pr.rq)) for(i=0;i<2;i++) if(Array.isArray(pr.rq[i])) o.rq[i]=pr.rq[i];
@@ -216,12 +227,12 @@ function san(pr){
   return o;
 }
 function wire(){
-  return {v:APP_V,g:G.code,gid:G.gid,nm:myName,rn:G.rn,st:G.st,rd:G.rd,pl:G.pl,tp:G.tp,rq:G.rq,qa:G.qa,qp:G.qp,na:G.na,np:G.np,
+  return {v:APP_V,g:G.code,gid:G.gid,nm:myName,rn:G.rn,st:G.st,rd:G.rd,pl:G.pl,tp:G.tp,rq:G.rq,qa:G.qa,qp:G.qp,ta:G.ta,gr:G.gr,na:G.na,np:G.np,
     w:{n:G.w.n,s:G.w.s,b:G.w.b,done:G.w.done,l:G.w.done?G.w.l.slice(0,80):[]}};
 }
 function valid(d){
   return d&&d.v===3&&typeof d.code==='string'&&d.code&&Array.isArray(d.qa)&&d.qa.length===2&&Array.isArray(d.qp)&&d.w&&Array.isArray(d.w.l)&&
-    Array.isArray(d.na)&&Array.isArray(d.np)&&Array.isArray(d.tp)&&Array.isArray(d.rq)&&typeof d.st==='number';
+    Array.isArray(d.na)&&Array.isArray(d.np)&&Array.isArray(d.tp)&&Array.isArray(d.rq)&&Array.isArray(d.ta)&&Array.isArray(d.gr)&&typeof d.st==='number';
 }
 function save(){ if(G){ G.t=Date.now(); lsSet('duel-state-4',G); } }
 function loadSaved(){ var d=lsGet('duel-state-4',null); return (valid(d)&&Date.now()-d.t<3*3600*1000)?d:null; }
@@ -260,11 +271,24 @@ function lost(P){
   if(P){ misses=0; return; }
   if(++misses>=2){ misses=0; G.solo=true; Link.clear(); toast('Соперник не отвечает. Доигрываете без него.'); }
 }
+/* Соперник может засчитать мой напечатанный ответ, который игра сочла неверным */
+function applyGrants(){
+  if(!G||G.solo) return false;
+  var P=partner(), changed=false;
+  if(!P) return false;
+  for(var k=0;k<2;k++) for(var i=0;i<G.ta[k].length;i++){
+    if(P.gr[k][i]&&G.ta[k][i]&&!G.qp[k][i]){ G.qp[k][i]=100; changed=true; }
+  }
+  if(changed){ publish(); toast('Соперник засчитал ваш ответ: +100'); }
+  return changed;
+}
 function tick(){
   var on=Link.kind==='native'&&Link.state()==='on';
   if(wasOn&&!on&&G&&!G.solo&&G.st>ST.LOBBY&&G.st<ST.FINAL) toast('Связь потеряна. Доигрываете без соперника.');
   wasOn=on;
+  var granted=applyGrants();
   if(cur&&cur.check) cur.check();
+  if(granted&&cur&&cur.redraw) cur.redraw();
 }
 Link.onChange=tick;
 var wake=null;
@@ -338,7 +362,7 @@ function resumeButton(){
     'Продолжить партию '+saved.code+' с раунда '+stepOf(saved.st)+(Link.kind==='native'?' без связи':''));
 }
 function appVersion(){ try{ var A=window.AndroidLink; if(A&&typeof A.version==='function'){ var v=A.version(); if(v) return String(v); } }catch(e){} return APP_V; }
-var CREDIT='Вопросы викторины: архив вопросов телеигры «Кто хочет стать миллионером?». Слова проверяются по открытому словарю русских существительных. Контуры стран: Natural Earth.';
+var CREDIT='Вопросы викторины: архив вопросов телеигры «Кто хочет стать миллионером?». Темы «Своей игры»: База вопросов «Что? Где? Когда?» (db.chgk.info), права принадлежат авторам вопросов. Слова проверяются по открытому словарю русских существительных. Контуры стран: Natural Earth.';
 function home(){
   stopTimer(); epoch++; cur=null; G=null;
   if(Link.kind==='native') Link.stop(); else Link.clear();
@@ -497,7 +521,8 @@ function pickTopic(k){
   function start(){
     if(started) return; started=true;
     publish();
-    countdown('Раунд '+roundNo+' из 4','Тема: '+G.tp[k],QUIZ_N+' вопросов, по '+QUIZ_SEC+' секунд на каждый. Верный ответ даёт 100 очков, за скорость до 50 сверху.',3,function(){ enter(k?ST.Q1:ST.Q0); });
+    if(G.tp[k]===SI) countdown('Раунд '+roundNo+' из 4','Своя игра: '+DATA.si[G.rq[k][0]].n,QUIZ_N+' вопросов от простого к сложному, по '+TYPED_SEC+' секунд. Ответ печатаете сами: регистр и мелкие опечатки не важны. Верный по сути ответ соперника можно засчитать.',5,function(){ enter(k?ST.Q1:ST.Q0); });
+    else countdown('Раунд '+roundNo+' из 4','Тема: '+G.tp[k],QUIZ_N+' вопросов, по '+QUIZ_SEC+' секунд на каждый. Верный ответ даёт 100 очков, за скорость до 50 сверху.',3,function(){ enter(k?ST.Q1:ST.Q0); });
   }
   function head(){ return h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Раунд '+roundNo+' из 4'}), h('h2',{text:k?'Викторина, вторая тема':'Викторина'})); }
   function drawPicker(){
@@ -526,7 +551,78 @@ function pickTopic(k){
   if(iPick()) drawPicker(); else drawWait();
   cur={check:function(){ if(started) return; if(!asPicker&&adopt()) start(); else if(!asPicker&&iPick()) drawPicker(); }};
 }
+function normAns(x){ return String(x).toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+function lev(a,b){
+  var m=a.length,n=b.length,i,j,prev=[],curRow;
+  for(j=0;j<=n;j++) prev[j]=j;
+  for(i=1;i<=m;i++){ curRow=[i]; for(j=1;j<=n;j++) curRow[j]=Math.min(prev[j]+1,curRow[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=curRow; }
+  return prev[n];
+}
+/* Мягкая проверка: регистр и знаки не важны, прощается одна-две опечатки и другой падеж, фамилии хватает без имени */
+function answerOk(given,right){
+  var g=normAns(given), r=normAns(right);
+  if(!g) return false;
+  if(g===r) return true;
+  function tol(w){ return w.length<=3?0:w.length<=8?1:2; }
+  if(lev(g,r)<=tol(r)) return true;
+  var rw=r.split(' '), last=rw[rw.length-1];
+  return rw.length>1&&last.length>=4&&lev(g,last)<=tol(last);
+}
+function grantButton(k,i,id){
+  var b=h('button',{class:'linkbtn',id:id,onclick:function(){ G.gr[k][i]=true; publish(); b.textContent='Засчитано'; b.setAttribute('disabled',''); }},'Засчитать ответ соперника');
+  return b;
+}
+function selfGrantButton(k,i,id,after){
+  return h('button',{class:'linkbtn',id:id,onclick:function(){ G.qp[k][i]=100; publish(); after(); }},'Мой ответ верный, засчитать');
+}
+function typedQ(k,i){
+  var st=(k?ST.Q1:ST.Q0)+i, theme=DATA.si[G.rq[k][0]], qs=quizSet(k), q=qs[i];
+  var row=timeRow(), flash=h('p',{class:'flash'}), area=h('div',{class:'stack'}), revealed=false, left=null;
+  var input=h('input',{id:'typed',type:'text',maxlength:'40',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'done','aria-label':'Ваш ответ',placeholder:'Ваш ответ'});
+  function answer(timeout){
+    if(G.qa[k].length>i) return;
+    var l=left?left():0, text=input.value.trim().slice(0,40), ok=answerOk(text,q[8]); stopTimer();
+    G.ta[k][i]=text; G.qa[k][i]=ok?1:(text?0:-1); G.qp[k][i]=ok?100+Math.round(50*l/TYPED_SEC):0;
+    try{ input.blur(); }catch(e){}
+    publish(); afterAnswer(l);
+  }
+  function afterAnswer(l){
+    cur={check:check}; check();
+    if(!revealed){
+      setKids(area,h('p',{class:'wait',text:(G.ta[k][i]?'Ответ принят. ':'Время вышло. ')+'Ждём соперника...'}));
+      later((partner()?l*1000:0)+GRACE_MS,reveal);
+    }
+  }
+  function check(){ var P=partner(); if(alone()||(P&&(P.qa[k].length>i||P.st>st))) reveal(); }
+  function reveal(){
+    if(revealed) return; revealed=true;
+    var P=partner(); lost(P);
+    buzz(G.qp[k][i]?40:[60,70,60]);
+    function draw(){
+      var P=partner(), mine=G.ta[k][i], has=!!(P&&P.qa[k].length>i), theirs=has?P.ta[k][i]:'', pp=has?(P.qp[k][i]||0):0, p=G.qp[k][i];
+      setKids(area,
+        h('div',{class:'reveal'},
+          h('div',{class:'wide'},h('div',{class:'k',text:'Правильно'}),h('div',{class:'n',text:q[8]})),
+          h('div',null,h('div',{class:'k',text:'Я'}),h('div',{class:'n small-n',text:mine||'нет ответа'}),h('div',{class:'small '+(p>0?'goodt':'badt'),text:p>0?'+'+p:'мимо'})),
+          P?h('div',null,h('div',{class:'k',text:pname(P)}),h('div',{class:'n small-n',text:has?(theirs||'нет ответа'):'нет ответа'}),h('div',{class:'small '+(pp>0?'goodt':'badt'),text:pp>0?'+'+pp:'мимо'})):null),
+        (P&&has&&theirs&&!pp&&!G.gr[k][i])?grantButton(k,i,'grant'):null,
+        (!P&&mine&&!p)?selfGrantButton(k,i,'selfgrant',draw):null);
+    }
+    draw();
+    cur={redraw:draw,check:draw};
+    later(TYPED_REVEAL_MS,function(){ enter(i+1<qs.length?st+1:(k?ST.SUM1:ST.SUM0)); });
+  }
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); answer(); } });
+  area.appendChild(h('div',{class:'namebox'},input));
+  area.appendChild(h('button',{class:'btn primary',id:'typedok',onclick:function(){ answer(); }},'Ответить'));
+  show(strip(),
+    h('div',{class:'stack'}, h('span',{class:'eyebrow',text:theme.n+', вопрос '+(i+1)+' из '+qs.length}), row),
+    h('p',{class:'qtext short',text:q[0]}), area, flash, h('div',{class:'grow'}));
+  if(G.qa[k].length>i){ row.update(0,0); afterAnswer(0); }
+  else left=startTimer(TYPED_SEC,stageLeft(TYPED_SEC),row.update,function(){ answer(true); });
+}
 function quizQ(k,i){
+  if(G.tp[k]===SI) return typedQ(k,i);
   var st=(k?ST.Q1:ST.Q0)+i, name=G.tp[k], qs=quizSet(k), q=qs[i];
   var row=timeRow(), flash=h('p',{class:'flash'}), flash2=h('p',{class:'flash muted'}), box=h('div',{class:'opts'});
   var revealed=false, left=null;
@@ -580,9 +676,24 @@ function vsBox(P,mine,theirs,subMine,subTheirs){
     h('div',{class:theirs>=mine?'lead':''}, h('div',{class:'who',text:pname(P)}), h('div',{class:'n',text:fmt(theirs)}), subTheirs?h('div',{class:'small muted',text:subTheirs}):null));
 }
 function sumQuiz(k){
-  var st=k?ST.SUM1:ST.SUM0, name=G.tp[k], qs=quizSet(k), P=partner();
-  function rightCount(a){ var n=0; for(var i=0;i<qs.length;i++) if(a[i]===qs[i][5]) n++; return n; }
-  var rows=qs.map(function(q,i){
+  var st=k?ST.SUM1:ST.SUM0, name=G.tp[k], qs=quizSet(k), P=partner(), typed=name===SI, theme=typed?DATA.si[G.rq[k][0]]:null;
+  function rightCount(a,pts){ var n=0; for(var i=0;i<qs.length;i++) if(typed?(pts[i]>0):(a[i]===qs[i][5])) n++; return n; }
+  var sheet=h('div',{id:'sheet'});
+  function typedRows(){
+    var P=partner();
+    return qs.map(function(q,i){
+      var mine=G.ta[k][i], has=!!(P&&P.qa[k].length>i), theirs=has?P.ta[k][i]:'', pp=has?(P.qp[k][i]||0):0;
+      return h('div',{class:'srow'},
+        h('div',{class:'q',text:(i+1)+'. '+q[0]}),
+        h('div',{class:'a',text:'Ответ: '+q[8]}),
+        h('div',{class:'pills'},
+          h('span',{class:'pill '+(G.qp[k][i]>0?'good':'bad'),text:'Я: '+(mine||'нет ответа')}),
+          P?h('span',{class:'pill '+(pp>0?'good':'bad'),text:pname(P)+': '+(theirs||'нет ответа')}):null),
+        (P&&has&&theirs&&!pp&&!G.gr[k][i])?grantButton(k,i,'grant'+i):null,
+        (!P&&mine&&!G.qp[k][i])?selfGrantButton(k,i,'selfgrant'+i,redraw):null);
+    });
+  }
+  var rows=typed?typedRows():qs.map(function(q,i){
     var c=G.qa[k][i], pc=(P&&P.qa[k].length>i)?P.qa[k][i]:null;
     function pill(who,ch){ return h('span',{class:'pill '+(ch===q[5]?'good':'bad'),text:who+': '+(ch===null||ch===undefined||ch<0?'нет ответа':q[1+ch])}); }
     return h('div',{class:'srow'},
@@ -598,10 +709,20 @@ function sumQuiz(k){
     });
   }},k?'Дальше: кто ближе':'Дальше: слова');
   holder.appendChild(btn);
+  var top=h('div',{id:'sumtop'});
+  function redraw(){
+    var P=partner();
+    top.replaceChildren(vsBox(P,sum(G.qp[k]),P?sum(P.qp[k]):0,'верно '+rightCount(G.qa[k],G.qp[k])+' из '+qs.length,P?'верно '+rightCount(P.qa[k],P.qp[k])+' из '+qs.length:''));
+    if(typed) sheet.replaceChildren.apply(sheet,typedRows());
+  }
+  add(sheet,rows);
   show(strip(),
-    h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Итог раунда '+(k?3:1)}), h('h2',{text:name})),
-    vsBox(P,sum(G.qp[k]),P?sum(P.qp[k]):0,'верно '+rightCount(G.qa[k])+' из '+qs.length,P?'верно '+rightCount(P.qa[k])+' из '+qs.length:''),
-    h('div',{id:'sheet'},rows), h('div',{class:'grow'}), holder);
+    h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Итог раунда '+(k?3:1)}), h('h2',{text:typed?'Своя игра: '+theme.n:name}),
+      typed?h('p',{class:'small muted',text:'Тема из турнира «'+theme.s+'»'+(theme.a?', автор: '+theme.a:'')+'. База вопросов «Что? Где? Когда?».'}):null),
+    top, sheet, h('div',{class:'grow'}), holder);
+  redraw();
+  /* счёт на листе обновляется, когда соперник досчитал или засчитал ответ */
+  if(typed&&!cur) cur={check:redraw,redraw:redraw};
 }
 
 /* ---------- раунд 2: слова ---------- */
@@ -731,7 +852,7 @@ function numQ(i){
   function afterAnswer(l){
     cur={check:check}; check();
     if(!revealed){
-      area.replaceChildren(h('p',{class:'wait',text:(G.na[i]===null?'Время вышло. ':'Ответ принят. ')+'Ждём соперника...'}));
+      setKids(area,h('p',{class:'wait',text:(G.na[i]===null?'Время вышло. ':'Ответ принят. ')+'Ждём соперника...'}));
       v.textContent=G.na[i]===null?'?':f(G.na[i]);
       later((partner()?l*1000:0)+GRACE_MS,reveal);
     }
@@ -748,7 +869,7 @@ function numQ(i){
       closer=dm===dp?'Одинаково близко':(dm<dp?'Ближе вы':'Ближе '+pname(P));
     }
     v.textContent=f(g)==='нет'?'?':f(g);
-    area.replaceChildren(
+    setKids(area,
       h('div',{class:'reveal'},
         h('div',{class:'wide'},h('div',{class:'k',text:'Правильно'}),h('div',{class:'n',text:f(q[1])})),
         h('div',null,h('div',{class:'k',text:'Я'}),h('div',{class:'n',text:f(g)}),h('div',{class:'small '+(p>0?'goodt':'badt'),text:p===150?'точно, +150':'+'+p})),
@@ -772,7 +893,7 @@ function finalScreen(){
     if(mine>theirs) s.w++; else if(mine<theirs) s.l++; else s.d++;
     lsSet('duel-series',s); G.counted=true; save();
   }
-  var names=['Викторина: '+(G.tp[0]||''),'Слова','Викторина: '+(G.tp[1]||''),'Кто ближе'];
+  var names=[(G.tp[0]===SI?'Своя игра':'Викторина: '+(G.tp[0]||'')),'Слова',(G.tp[1]===SI?'Своя игра':'Викторина: '+(G.tp[1]||'')),'Кто ближе'];
   var table=h('table',{class:'sum'});
   if(P) table.appendChild(h('tr',null,h('th',null,''),h('th',{text:'Я'}),h('th',{text:pname(P)})));
   names.forEach(function(n,i){ table.appendChild(h('tr',null,h('td',{text:n}),h('td',{text:fmt(ms[i])}),P?h('td',{text:fmt(ps[i])}):null)); });

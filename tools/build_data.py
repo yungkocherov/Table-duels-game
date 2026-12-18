@@ -1,6 +1,6 @@
 """Собирает data.json для игры: вопросы викторины по темам, слова для раунда слов и контуры стран.
 
-Запуск: python3 build_data.py wwbm.json subwords.json data.json base_words.txt countries.json
+Запуск: python3 build_data.py wwbm.json subwords.json data.json base_words.txt countries.json [si.json]
 Темы раскладываются по ключевым словам (TOP, PRIO), устаревшие вопросы отсекаются фильтром BAD.
 """
 import json,re,sys,random,collections
@@ -72,6 +72,7 @@ print('всего вопросов викторины',sum(len(t['q']) for t in 
 BASE=open(sys.argv[4],encoding='utf-8').read().split()
 words=[{'base':b,'subs':' '.join(subs[b])} for b in BASE]
 countries=json.load(open(sys.argv[5],encoding='utf-8'))
-s=json.dumps({'topics':topics,'words':words,'countries':countries},ensure_ascii=False,separators=(',',':'))
+si=json.load(open(sys.argv[6],encoding='utf-8')) if len(sys.argv)>6 else []
+s=json.dumps({'topics':topics,'words':words,'countries':countries,'si':si},ensure_ascii=False,separators=(',',':'))
 assert '—' not in s
 open(sys.argv[3],'w',encoding='utf-8').write(s); print('bytes',len(s.encode()))

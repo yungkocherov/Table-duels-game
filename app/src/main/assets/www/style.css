@@ -162,3 +162,6 @@ table.sum td + td{text-align:right;font-weight:700;font-variant-numeric:tabular-
 .bonus{color:var(--good);font-weight:700}
 .flag{display:block;margin:0 auto;width:min(100%,240px);height:auto;aspect-ratio:3/2;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
 @media (max-height:640px){ .flag{width:170px} }
+.reveal .small-n{font-size:17px;font-family:var(--body);font-weight:700}
+.srow .linkbtn{align-self:flex-start;padding:2px 0}
+.linkbtn[disabled]{opacity:.6;pointer-events:none;text-decoration:none}
