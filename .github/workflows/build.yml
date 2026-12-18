@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -51,3 +51,38 @@ jobs:
           gh release create "v1.0.${{ github.run_number }}" table-duel-*.apk \
             --title "Дуэль за столиком 1.0.${{ github.run_number }}" \
             --notes "Скачайте файл .apk ниже на телефон и откройте его, чтобы установить или обновить игру. Сборка из коммита ${{ github.sha }}."
+
+  emulator:
+    name: Запуск на эмуляторе Android
+    runs-on: ubuntu-latest
+    needs: apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: table-duel-apk
+      - name: Включить аппаратное ускорение эмулятора
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Установить APK и пройти до первого вопроса
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tests/emulator.sh table-duel-*.apk
+      - name: Сохранить скриншоты в ветку ci-screens
+        if: always()
+        run: |
+          cd tests/emu-out || exit 0
+          git init -q -b ci-screens
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Скриншоты с эмулятора, сборка ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screens
