@@ -1,0 +1,60 @@
+12-18 17:47:45.438  1396  3228 I NearbyConnections: Waiting for the client to decide whether or not to accept the connection to endpoint FOU7 [CONTEXT service_id=54 ]
+12-18 17:47:45.448  1396  4845 I NearbyMediums: Matched service ID com.yungkocherov.tableduel.link to GATT advertisement BleAdvertisement { version=2, socketVersion=2, serviceIdHash=[ 0x5b 0x83 0x98 ], data=[ 0x23 0x5b 0x83 0x98 0x46 0x4f 0x55 0x37 0x0a 0xd0 0x98 0xd0 0xb3 0xd1 0x80 0xd0 0xbe 0xd0 0xba 0x01 0x00 0x00 0xbb 0xbb 0xbb 0x00 0x00 ], deviceToken=[ 0xa0 0xf0 ] }. [CONTEXT service_id=54 ]
+12-18 17:47:45.455  1396  4845 I NearbyMediums: Matched service ID com.yungkocherov.tableduel.link to GATT advertisement BleAdvertisement { version=2, socketVersion=2, serviceIdHash=[ 0x5b 0x83 0x98 ], data=[ 0x23 0x5b 0x83 0x98 0x46 0x4f 0x55 0x37 0x0a 0xd0 0x98 0xd0 0xb3 0xd1 0x80 0xd0 0xbe 0xd0 0xba 0x01 0x00 0x00 0xbb 0xbb 0xbb 0x00 0x00 ], deviceToken=[ 0xa0 0xf0 ] }. [CONTEXT service_id=54 ]
+12-18 17:47:45.466  1396  3228 I NearbyConnections: Client 188947796 has accepted the connection with endpoint FOU7 [CONTEXT service_id=54 ]
+12-18 17:47:45.467  1396  4845 I NearbyMediums: Matched service ID com.yungkocherov.tableduel.link to GATT advertisement BleAdvertisement { version=2, socketVersion=2, serviceIdHash=[ 0x5b 0x83 0x98 ], data=[ 0x23 0x5b 0x83 0x98 0x46 0x4f 0x55 0x37 0x0a 0xd0 0x98 0xd0 0xb3 0xd1 0x80 0xd0 0xbe 0xd0 0xba 0x01 0x00 0x00 0xbb 0xbb 0xbb 0x00 0x00 ], deviceToken=[ 0xa0 0xf0 ] }. [CONTEXT service_id=54 ]
+12-18 17:47:45.469  1396  3228 I NearbyConnections: In acceptConnection(), client 188947796 sent CONNECTION_RESPONSE OfflineFrame to endpoint FOU7 [CONTEXT service_id=54 ]
+12-18 17:47:45.472  1396  3228 I NearbyConnections: Unable to record discoverer connection request due to null currentDiscoveryPhase [CONTEXT service_id=54 ]
+12-18 17:47:45.473  1396  3228 I NearbyConnections: The connection with endpoint FOU7 was accepted by both sides [CONTEXT service_id=54 ]
+12-18 17:47:45.474  1396  3228 I NearbyConnections: EndpointChannelManager encrypted channel of type BLUETOOTH to endpoint FOU7 [CONTEXT service_id=54 ]
+12-18 17:47:45.478  1396  4845 I NearbyMediums: Matched service ID com.yungkocherov.tableduel.link to GATT advertisement BleAdvertisement { version=2, socketVersion=2, serviceIdHash=[ 0x5b 0x83 0x98 ], data=[ 0x23 0x5b 0x83 0x98 0x46 0x4f 0x55 0x37 0x0a 0xd0 0x98 0xd0 0xb3 0xd1 0x80 0xd0 0xbe 0xd0 0xba 0x01 0x00 0x00 0xbb 0xbb 0xbb 0x00 0x00 ], deviceToken=[ 0xa0 0xf0 ] }. [CONTEXT service_id=54 ]
+12-18 17:47:45.480  1396  3228 I NearbyConnections: ClientProxy(188947796) reporting onConnectionResult(FOU7, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:45.480  1396  3228 I NearbyConnections: ClientProxy(188947796) reporting onBandwidthChanged(FOU7, MEDIUM) [CONTEXT service_id=54 ]
+12-18 17:47:45.483  1396  1409 I NearbyConnections: Client 188947796 requested discovery to stop. [CONTEXT service_id=54 ]
+12-18 17:47:45.499  1396  3152 I NearbyMediums: In ScanningCancellationFlag, service com.yungkocherov.tableduel.link is the last scanner to stop scanning. The flag has been cancelled. [CONTEXT service_id=54 ]
+12-18 17:47:45.546  1396  4845 I NearbyMediums: Matched service ID com.yungkocherov.tableduel.link to GATT advertisement BleAdvertisement { version=2, socketVersion=2, serviceIdHash=[ 0x5b 0x83 0x98 ], data=[ 0x23 0x5b 0x83 0x98 0x46 0x4f 0x55 0x37 0x0a 0xd0 0x98 0xd0 0xb3 0xd1 0x80 0xd0 0xbe 0xd0 0xba 0x01 0x00 0x00 0xbb 0xbb 0xbb 0x00 0x00 ], deviceToken=[ 0xa0 0xf0 ] }. [CONTEXT service_id=54 ]
+12-18 17:47:45.628  1396  4862 I NearbyConnections: [BandwidthUpgradeProtocol] Set upgrading medium WIFI_LAN for FOU7 [CONTEXT service_id=54 ]
+12-18 17:47:45.670  1396  3152 I NearbyMediums: Successfully stopped BLE scanning for service com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-18 17:47:45.670  1396  3152 I NearbyMediums: [BluetoothClassicScanner] Client removed from bluetooth classic scanner : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-18 17:47:46.329  1396  3211 I NearbyConnections: ClientProxy(188947796) reporting onPayloadReceived(FOU7, -6858995416312433823) [CONTEXT service_id=54 ]
+12-18 17:47:46.330  1396  3211 I NearbyConnections: ClientProxy(188947796) reporting onPayloadTransferUpdate(FOU7, -6858995416312433823, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:46.331  1396  2000 I NearbyConnections: Client 188947796 is sending payload -5759647006155823004 of type BYTES to endpoints [FOU7]. [CONTEXT service_id=54 ]
+12-18 17:47:46.332  1396  2000 I NearbyConnections: Client 188947796 is sending payload -4662813279370260381 of type BYTES to endpoints [FOU7]. [CONTEXT service_id=54 ]
+12-18 17:47:46.375  1396  4862 I NearbyConnections: outgoing WIFI_LAN upgrade latency 748 ms [CONTEXT service_id=54 ]
+12-18 17:47:46.377  1396  4862 I NearbyConnections: EndpointChannelManager encrypted channel of type WIFI_LAN to endpoint FOU7 [CONTEXT service_id=54 ]
+12-18 17:47:46.426  1396  4862 I NearbyConnections: EndpointChannelManager broadcast for new 2.4GHz Wi-Fi Connection [CONTEXT service_id=54 ]
+12-18 17:47:46.426  1396  4862 I NearbyConnections: EndpointChannelManager replaced endpoint FOU7's channel from type ENCRYPTED_BLUETOOTH to type ENCRYPTED_WIFI_LAN. [CONTEXT service_id=54 ]
+12-18 17:47:46.451  1396  3152 I NearbyConnections: Unable to record discovery phase duration due to null currentDiscoveryPhase [CONTEXT service_id=54 ]
+12-18 17:47:46.456  1396  3152 I NearbyConnections: No longer listening to visibility changes for client 188947796 [CONTEXT service_id=54 ]
+12-18 17:47:46.457  1396  3152 W NearbyConnections: Ignoring lost NsdServiceInfo I0ZPVTdbg5gAAA because we are no longer discovering. [CONTEXT service_id=54 ]
+12-18 17:47:46.565  1396  3233 I NearbyConnections: EndpointManager received a DISCONNECTION frame from endpoint FOU7 on channel BLUETOOTH, disconnecting. [CONTEXT service_id=54 ]
+12-18 17:47:46.570  1396  3152 W NearbyConnections: Unexpected call to physicalConnectionEstablished while NearbyRecorder still has an active current medium. [CONTEXT service_id=54 ]
+12-18 17:47:46.572  1396  3152 I NearbyConnections: ClientProxy(188947796) reporting onBandwidthChanged(FOU7, HIGH) [CONTEXT service_id=54 ]
+12-18 17:47:46.589  1396  3228 I NearbyConnections: ClientProxy(188947796) reporting onPayloadTransferUpdate(FOU7, -5759647006155823004, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:46.594  1396  3228 I NearbyConnections: ClientProxy(188947796) reporting onPayloadTransferUpdate(FOU7, -4662813279370260381, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:46.595  1396  3233 W NearbyConnections: Unexpected call to physicalConnectionClosed() for medium BLUETOOTH while NearbyRecorder has active medium WIFI_LAN [CONTEXT service_id=54 ]
+12-18 17:47:46.710  1396  3233 I NearbyConnections: EndpointManager failed the next Read read/write for endpoint FOU7 over its BLUETOOTH EndpointChannel. [CONTEXT service_id=54 ]
+12-18 17:47:46.710  1396  3233 I NearbyConnections: java.io.IOException: Stream closed
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:163)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:329)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at java.io.DataInputStream.readFully(DataInputStream.java:203)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at java.io.DataInputStream.readInt(DataInputStream.java:394)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at baxb.B(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at baxb.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at bayo.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at bayi.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-18 17:47:46.710  1396  3233 I NearbyConnections: 	at java.lang.Thread.run(Thread.java:1012)
+12-18 17:47:46.800  1396  3233 E NearbyMediums: MEDIUM_ERROR [NETWORK][BLUETOOTH][RECEIVE_PAYLOAD][RECEIVE_PAYLOAD_FAILED][UNKNOWN], Service ID : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-18 17:47:46.968  1396  3233 I NearbyConnections: EndpointManager switched its Read loop from BLUETOOTH EndpointChannel to ENCRYPTED_WIFI_LAN EndpointChannel for endpoint FOU7. [CONTEXT service_id=54 ]
+12-18 17:47:47.004  1396  3211 I NearbyConnections: ClientProxy(188947796) reporting onPayloadReceived(FOU7, -5397127569892610142) [CONTEXT service_id=54 ]
+12-18 17:47:47.025  1396  3211 I NearbyConnections: ClientProxy(188947796) reporting onPayloadTransferUpdate(FOU7, -5397127569892610142, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:47.040  1396  2936 I NearbyConnections: Client 188947796 is sending payload -7276029455235900183 of type BYTES to endpoints [FOU7]. [CONTEXT service_id=54 ]
+12-18 17:47:47.150  1396  3211 I NearbyConnections: ClientProxy(188947796) reporting onPayloadTransferUpdate(FOU7, -7276029455235900183, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:48.194  4822  4822 D AndroidRuntime: Shutting down VM
+12-18 17:47:48.515  4285  4939 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@fa7794c
+12-18 17:47:49.967  1396  3233 I NearbyConnections: EndpointManager received a KEEP_ALIVE frame from endpoint FOU7 on channel ENCRYPTED_WIFI_LAN. [CONTEXT service_id=54 ]

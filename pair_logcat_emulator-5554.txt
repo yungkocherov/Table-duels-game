@@ -1,0 +1,60 @@
+12-18 17:47:44.948  5579  6878 I NearbyConnections: Endpoint ZHR0 supports WiFi Hotspot STA usable channels [] [CONTEXT service_id=54 ]
+12-18 17:47:44.948  5579  6878 I NearbyConnections: ClientProxy(122458443) reporting onConnectionInitiated(ZHR0, [ 0xd0 0x98 0xd0 0xb3 0xd1 0x80 0xd0 0xbe 0xd0 0xba ]) [CONTEXT service_id=54 ]
+12-18 17:47:44.951  5579  5802 I NearbyConnections: Client 122458443 accepted the connection with endpoint ZHR0. [CONTEXT service_id=54 ]
+12-18 17:47:44.952  5579  6877 I NearbyConnections: Client 122458443 has accepted the connection with endpoint ZHR0 [CONTEXT service_id=54 ]
+12-18 17:47:44.952  5579  6877 I NearbyConnections: In acceptConnection(), client 122458443 sent CONNECTION_RESPONSE OfflineFrame to endpoint ZHR0 [CONTEXT service_id=54 ]
+12-18 17:47:44.953  5579  6877 I NearbyConnections: Waiting for endpoint ZHR0 to decide whether or not to accept the connection [CONTEXT service_id=54 ]
+12-18 17:47:45.464  5579  6878 I NearbyConnections: PcpManager got CONNECTION_RESPONSE OfflineFrame from endpoint ZHR0 (with status 0, response ACCEPT). [CONTEXT service_id=54 ]
+12-18 17:47:45.464  5579  6878 I NearbyConnections: Endpoint ZHR0 has accepted the connection [CONTEXT service_id=54 ]
+12-18 17:47:45.464  5579  6878 I NearbyConnections: Endpoint ZHR0 has NearbyConnectionsVersion = 0 [CONTEXT service_id=54 ]
+12-18 17:47:45.464  5579  6878 I NearbyConnections: The connection with endpoint ZHR0 was accepted by both sides [CONTEXT service_id=54 ]
+12-18 17:47:45.465  5579  6878 I NearbyConnections: EndpointChannelManager encrypted channel of type BLUETOOTH to endpoint ZHR0 [CONTEXT service_id=54 ]
+12-18 17:47:45.465  5579  6878 I NearbyConnections: ClientProxy(122458443) reporting onConnectionResult(ZHR0, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:45.465  5579  6878 I NearbyConnections: ClientProxy(122458443) reporting onBandwidthChanged(ZHR0, MEDIUM) [CONTEXT service_id=54 ]
+12-18 17:47:45.466  5579  5802 I NearbyConnections: Client 122458443 requested advertising to stop. [CONTEXT service_id=54 ]
+12-18 17:47:45.478  5579  5778 I NearbyConnections: Client 122458443 is sending payload -6858995416312433823 of type BYTES to endpoints [ZHR0]. [CONTEXT service_id=54 ]
+12-18 17:47:45.481  5579  6877 I NearbyConnections: [BandwidthUpgradeProtocol-OptimizedUpgradeMediumRanking] Initial [BandwidthUpgradeState] 6GHz Mediums: [], 5GHz Mediums: [], 2.4GHz Mediums: [WIFI_LAN, WIFI_DIRECT, WIFI_HOTSPOT, BLUETOOTH], [Initial Bandwidth: BANDWIDTH_24_GHZ][Current Bandwidth: BANDWIDTH_24_GHZ][Index: 0] for ZHR0, [CONTEXT service_id=54 ]
+12-18 17:47:45.481  5579  6877 I NearbyConnections: [BandwidthUpgradeProtocol] Set upgrading medium WIFI_LAN for ZHR0 [CONTEXT service_id=54 ]
+12-18 17:47:45.488  5579  6877 I NearbyMediums: Successfully bound ServerSocket for service com.yungkocherov.tableduel.link_UPGRADE to the stable port 58750. [CONTEXT service_id=54 ]
+12-18 17:47:45.597  5579  6953 I NearbyMediums: Successfully stopped BLE advertising for service com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-18 17:47:46.121  5579  6953 I NearbyMediums: Stopped accepting Bluetooth Classic connections for com.yungkocherov.tableduel.link. [CONTEXT service_id=54 ]
+12-18 17:47:46.126  5579  6875 E NearbyMediums: MEDIUM_ERROR [SYSTEM][WIFI_LAN][START_LISTENING_INCOMING_CONNECTION][ACCEPT_CONNECTION_FAILED][SOCKET_CLOSED], Service ID : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-18 17:47:46.128  5579  6953 I NearbyMediums: Skipping stop accepting connections: we are not currently accepting WebRTC connections for com.yungkocherov.tableduel.link. [CONTEXT service_id=54 ]
+12-18 17:47:46.131  5579  6872 I NearbyConnections: ClientProxy(122458443) reporting onPayloadTransferUpdate(ZHR0, -6858995416312433823, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:46.364  5579  6953 I NearbyConnections: incoming WIFI_LAN upgrade latency 882 ms [CONTEXT service_id=54 ]
+12-18 17:47:46.364  5579  6953 I NearbyConnections: EndpointChannelManager encrypted channel of type WIFI_LAN to endpoint ZHR0 [CONTEXT service_id=54 ]
+12-18 17:47:46.365  5579  6953 I NearbyConnections: EndpointChannelManager broadcast for new 2.4GHz Wi-Fi Connection [CONTEXT service_id=54 ]
+12-18 17:47:46.365  5579  6953 I NearbyConnections: EndpointChannelManager replaced endpoint ZHR0's channel from type ENCRYPTED_BLUETOOTH to type ENCRYPTED_WIFI_LAN. [CONTEXT service_id=54 ]
+12-18 17:47:46.555  5579  6951 I NearbyConnections: EndpointManager received a DISCONNECTION frame from endpoint ZHR0 on channel BLUETOOTH, disconnecting. [CONTEXT service_id=54 ]
+12-18 17:47:46.556  5579  6872 W NearbyConnections: Unexpected call to physicalConnectionEstablished while NearbyRecorder still has an active current medium. [CONTEXT service_id=54 ]
+12-18 17:47:46.556  5579  6872 I NearbyConnections: ClientProxy(122458443) reporting onBandwidthChanged(ZHR0, HIGH) [CONTEXT service_id=54 ]
+12-18 17:47:46.557  5579  6951 W NearbyConnections: Unexpected call to physicalConnectionClosed() for medium BLUETOOTH while NearbyRecorder has active medium WIFI_LAN [CONTEXT service_id=54 ]
+12-18 17:47:46.557  5579  6951 I NearbyConnections: EndpointManager failed the next Read read/write for endpoint ZHR0 over its BLUETOOTH EndpointChannel. [CONTEXT service_id=54 ]
+12-18 17:47:46.557  5579  6951 I NearbyConnections: java.io.IOException: Stream closed
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:163)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:329)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at java.io.DataInputStream.readFully(DataInputStream.java:203)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at java.io.DataInputStream.readInt(DataInputStream.java:394)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at baxb.B(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at baxb.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at bayo.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at bayi.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-18 17:47:46.557  5579  6951 I NearbyConnections: 	at java.lang.Thread.run(Thread.java:1012)
+12-18 17:47:46.557  5579  6951 E NearbyMediums: MEDIUM_ERROR [NETWORK][BLUETOOTH][RECEIVE_PAYLOAD][RECEIVE_PAYLOAD_FAILED][UNKNOWN], Service ID : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-18 17:47:46.561  5579  6951 I NearbyConnections: EndpointManager switched its Read loop from BLUETOOTH EndpointChannel to ENCRYPTED_WIFI_LAN EndpointChannel for endpoint ZHR0. [CONTEXT service_id=54 ]
+12-18 17:47:46.567  5579  6872 I NearbyConnections: ClientProxy(122458443) reporting onPayloadReceived(ZHR0, -5759647006155823004) [CONTEXT service_id=54 ]
+12-18 17:47:46.575  5579  5778 I NearbyConnections: Client 122458443 is sending payload -5397127569892610142 of type BYTES to endpoints [ZHR0]. [CONTEXT service_id=54 ]
+12-18 17:47:46.577  5579  6953 I NearbyConnections: ClientProxy(122458443) reporting onPayloadTransferUpdate(ZHR0, -5397127569892610142, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:46.585  5579  6953 I NearbyConnections: ClientProxy(122458443) reporting onPayloadTransferUpdate(ZHR0, -5759647006155823004, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:46.588  5579  6953 I NearbyConnections: ClientProxy(122458443) reporting onPayloadReceived(ZHR0, -4662813279370260381) [CONTEXT service_id=54 ]
+12-18 17:47:46.588  5579  6953 I NearbyConnections: ClientProxy(122458443) reporting onPayloadTransferUpdate(ZHR0, -4662813279370260381, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:47.046  5579  6953 I NearbyConnections: ClientProxy(122458443) reporting onPayloadReceived(ZHR0, -7276029455235900183) [CONTEXT service_id=54 ]
+12-18 17:47:47.047  5579  6953 I NearbyConnections: ClientProxy(122458443) reporting onPayloadTransferUpdate(ZHR0, -7276029455235900183, SUCCESS) [CONTEXT service_id=54 ]
+12-18 17:47:49.953  5579  6952 I NearbyConnections: Send KeepAlive and sleep 5000 for endpoint ZHR0. [CONTEXT service_id=54 ]
+12-18 17:47:49.959  5579  6951 I NearbyConnections: EndpointManager received a KEEP_ALIVE frame from endpoint ZHR0 on channel ENCRYPTED_WIFI_LAN. [CONTEXT service_id=54 ]
+12-18 17:47:49.959  5579  6951 I NearbyConnections: EndpointManager received a KEEP_ALIVE frame with ack from endpoint ZHR0 on channel ENCRYPTED_WIFI_LAN. [CONTEXT service_id=54 ]
