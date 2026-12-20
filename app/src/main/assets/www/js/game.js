@@ -8,17 +8,16 @@
  */
 (function(){
 'use strict';
-var APP_V='1.2';
+var APP_V='1.3';
 var $app=document.getElementById('app');
 var NUMS=window.DUEL_NUMS.concat(window.DUEL_NUMS_DATA||[]), Link=window.DuelLink;
 var DATA=null;
-var GEO='Страны по контуру', FLAGS='Флаги', CAPS='Столицы', SI='Своя игра';
+var GEO='Страны', SI='Своя игра';
+/* Тема «Страны»: пять вопросов разного вида. Вид вопроса: что показываем (поле страны),
+   ключ памяти сыгранного и известность страны (1 самые известные, 3 редкие). */
+var GEO_KINDS=[{attr:'d',key:'c'},{attr:'f',key:'f'},{attr:'c',key:'k'}];
+var GEO_PLAN=[[0,1],[1,1],[2,1],[0,2],[1,2]];
 var TYPED_SEC=30, TYPED_REVEAL_MS=5000;
-/* Темы про страны: какое поле страны нужно, ключ памяти сыгранного и сколько стран какой известности брать */
-var SPECIAL={};
-SPECIAL[GEO]={attr:'d',key:'c',plan:[[1,3],[2,2]]};
-SPECIAL[FLAGS]={attr:'f',key:'f',plan:[[1,2],[2,2],[3,1]]};
-SPECIAL[CAPS]={attr:'c',key:'k',plan:[[1,2],[2,3]]};
 var QUIZ_N=5, QUIZ_SEC=15, WORD_SEC=90, NUM_N=5, NUM_SEC=25;
 var WORD_PTS={3:20,4:40,5:70,6:110,7:160};
 var UNIQUE_BONUS=0.5;
@@ -124,8 +123,8 @@ function choose(key,pool,n,r,seeded){
 function topicByName(name){ for(var i=0;i<DATA.topics.length;i++) if(DATA.topics[i].name===name) return DATA.topics[i]; return null; }
 function topicNames(){
   var names=[];
-  DATA.topics.forEach(function(t){ names.push(t.name); if(t.name==='География') names.push(GEO,FLAGS,CAPS); });
-  if(names.indexOf(GEO)<0) names.push(GEO,FLAGS,CAPS);
+  DATA.topics.forEach(function(t){ names.push(t.name); if(t.name==='География') names.push(GEO); });
+  if(names.indexOf(GEO)<0) names.push(GEO);
   if(DATA.si&&DATA.si.length) names.push(SI);
   return names;
 }
@@ -146,16 +145,14 @@ function markPlan(p){ markSeen('w',[p.w]); markSeen('n',p.n); }
 function chooseQuiz(name,k,seeded){
   var r=seeded?rng(G.code+':quiz:'+k+':'+name):Math.random;
   if(name===SI) return choose('si',DATA.si.map(function(_,i){ return i; }),1,r,seeded);
-  var sp=SPECIAL[name];
-  if(sp){
-    var C=DATA.countries, withAttr=idxWhere(C,function(c){ return !!c[sp.attr]; }), chosen=[];
-    sp.plan.forEach(function(step){
-      chosen=chosen.concat(choose(sp.key,withAttr.filter(function(i){ return C[i].t===step[0]; }),step[1],r,seeded));
-    });
-    return chosen.map(function(ci){
+  if(name===GEO){
+    var C=DATA.countries;
+    return GEO_PLAN.map(function(step){
+      var kind=GEO_KINDS[step[0]], withAttr=idxWhere(C,function(c){ return !!c[kind.attr]; });
+      var ci=choose(kind.key,withAttr.filter(function(i){ return C[i].t===step[1]; }),1,r,seeded)[0];
       var pool=withAttr.filter(function(i){ return i!==ci&&C[i].r===C[ci].r; });
       if(pool.length<3) pool=withAttr.filter(function(i){ return i!==ci; });
-      return [ci].concat(pick([ci].concat(pick(pool,3,r)),4,r));
+      return [step[0],ci].concat(pick([ci].concat(pick(pool,3,r)),4,r));
     });
   }
   var t=topicByName(name), key='q:'+name;
@@ -165,10 +162,11 @@ function chooseQuiz(name,k,seeded){
 function validRq(name,rq){
   if(name===SI) return Array.isArray(rq)&&rq.length===1&&isIdx(rq[0],DATA.si.length);
   if(!Array.isArray(rq)||rq.length!==QUIZ_N) return false;
-  var sp=SPECIAL[name];
-  if(sp){
+  if(name===GEO){
     return rq.every(function(it){
-      return Array.isArray(it)&&it.length===5&&it.every(function(i){ return isIdx(i,DATA.countries.length)&&!!DATA.countries[i][sp.attr]; })&&it.slice(1).indexOf(it[0])>=0;
+      if(!Array.isArray(it)||it.length!==6||!isIdx(it[0],GEO_KINDS.length)) return false;
+      var attr=GEO_KINDS[it[0]].attr, opts=it.slice(2);
+      return opts.concat([it[1]]).every(function(i){ return isIdx(i,DATA.countries.length)&&!!DATA.countries[i][attr]; })&&opts.indexOf(it[1])>=0;
     });
   }
   var t=topicByName(name);
@@ -176,20 +174,20 @@ function validRq(name,rq){
 }
 function markRq(name,rq){
   if(name===SI) markSeen('si',rq);
-  else if(SPECIAL[name]) markSeen(SPECIAL[name].key,rq.map(function(it){ return it[0]; }));
+  else if(name===GEO) rq.forEach(function(it){ markSeen(GEO_KINDS[it[0]].key,[it[1]]); });
   else markSeen('q:'+name,rq);
 }
 function quizSet(k){
   var name=G.tp[k], rq=G.rq[k];
   /* «Своя игра»: вариантов нет, ответ печатают. Девятый элемент вопроса - правильный ответ. */
   if(name===SI) return DATA.si[rq[0]].q.map(function(it,i){ return [it[0],null,null,null,null,-1,i+1,null,it[1]]; });
-  if(SPECIAL[name]){
+  if(name===GEO){
     var C=DATA.countries;
     return rq.map(function(it){
-      var o=it.slice(1), c=C[it[0]], right=o.indexOf(it[0]);
-      if(name===CAPS) return [c.n+': какая столица?',C[o[0]].c,C[o[1]].c,C[o[2]].c,C[o[3]].c,right,c.t,null];
-      var media=name===GEO?{k:'shape',v:c.d,label:'Контур страны'}:{k:'flag',v:c.f,label:'Флаг'};
-      return [name===GEO?'Какая это страна?':'Чей это флаг?',C[o[0]].n,C[o[1]].n,C[o[2]].n,C[o[3]].n,right,c.t,media];
+      var o=it.slice(2), c=C[it[1]], right=o.indexOf(it[1]);
+      if(it[0]===2) return [c.n+': какая столица?',C[o[0]].c,C[o[1]].c,C[o[2]].c,C[o[3]].c,right,c.t,null];
+      var media=it[0]===0?{k:'shape',v:c.d,label:'Контур страны'}:{k:'flag',v:c.f,label:'Флаг'};
+      return [it[0]===0?'Какая это страна?':'Чей это флаг?',C[o[0]].n,C[o[1]].n,C[o[2]].n,C[o[3]].n,right,c.t,media];
     });
   }
   var t=topicByName(name);
@@ -199,8 +197,17 @@ function wordItem(){ return DATA.words[G.pl.w]; }
 function numSet(){ return G.pl.n.map(function(i){ return NUMS[i]; }); }
 
 /* ---------- состояние партии ---------- */
+/* Раунд слов необязательный. Свой выбор хранится на телефоне; в партии действует выбор того, кто создал игру. */
+var wantWords=lsGet('duel-words',false)===true;
+function rounds(){ return G&&G.words?4:3; }
+function wordsToggle(){
+  var b=h('button',{class:'btn ghost',id:'wordstoggle'});
+  function paint(){ b.textContent='Раунд слов: '+(wantWords?'включён':'выключен'); }
+  b.addEventListener('click',function(){ wantWords=!wantWords; lsSet('duel-words',wantWords); paint(); });
+  paint(); return b;
+}
 function newGame(code,solo){
-  return {v:3,code:code,gid:0,rn:1+Math.floor(Math.random()*1e9),st:0,solo:!!solo,pl:null,tp:[null,null],rq:[null,null],
+  return {v:4,fw:wantWords,host:false,words:wantWords,code:code,gid:0,rn:1+Math.floor(Math.random()*1e9),st:0,solo:!!solo,pl:null,tp:[null,null],rq:[null,null],
     qa:[[],[]],qp:[[],[]],ta:[[],[]],gr:[[],[]],w:{n:0,s:0,b:0,done:false,l:[]},na:[],np:[],rd:-1,dl:null,counted:false,t:Date.now()};
 }
 function scoresOf(x){ return [sum(x.qp[0]),x.w.s+(x.w.b||0),sum(x.qp[1]),sum(x.np)]; }
@@ -208,7 +215,7 @@ function totalOf(x){ return sum(scoresOf(x)); }
 function numOr(x,d){ return (typeof x==='number'&&isFinite(x))?x:d; }
 function numArr(a,n,d){ var o=[]; if(Array.isArray(a)) for(var i=0;i<a.length&&i<n;i++) o.push(numOr(a[i],d)); return o; }
 function san(pr){
-  var o={v:String(pr.v||''),g:String(pr.g),gid:numOr(pr.gid,0),nm:String(pr.nm||'').slice(0,12),rn:numOr(pr.rn,0),st:numOr(pr.st,0),rd:numOr(pr.rd,-1),
+  var o={fw:pr.fw===true,ho:pr.ho===true,v:String(pr.v||''),g:String(pr.g),gid:numOr(pr.gid,0),nm:String(pr.nm||'').slice(0,12),rn:numOr(pr.rn,0),st:numOr(pr.st,0),rd:numOr(pr.rd,-1),
     pl:null,tp:[null,null],rq:[null,null],qa:[[],[]],qp:[[],[]],ta:[[],[]],gr:[[],[]],na:[],np:[],w:{n:0,s:0,b:0,done:false,l:[]}};
   var i;
   if(Array.isArray(pr.ta)) for(i=0;i<2;i++) if(Array.isArray(pr.ta[i])) o.ta[i]=pr.ta[i].slice(0,QUIZ_N).map(function(x){ return String(x==null?'':x).slice(0,40); });
@@ -227,15 +234,15 @@ function san(pr){
   return o;
 }
 function wire(){
-  return {v:APP_V,g:G.code,gid:G.gid,nm:myName,rn:G.rn,st:G.st,rd:G.rd,pl:G.pl,tp:G.tp,rq:G.rq,qa:G.qa,qp:G.qp,ta:G.ta,gr:G.gr,na:G.na,np:G.np,
+  return {fw:G.fw,ho:G.host,v:APP_V,g:G.code,gid:G.gid,nm:myName,rn:G.rn,st:G.st,rd:G.rd,pl:G.pl,tp:G.tp,rq:G.rq,qa:G.qa,qp:G.qp,ta:G.ta,gr:G.gr,na:G.na,np:G.np,
     w:{n:G.w.n,s:G.w.s,b:G.w.b,done:G.w.done,l:G.w.done?G.w.l.slice(0,80):[]}};
 }
 function valid(d){
-  return d&&d.v===3&&typeof d.code==='string'&&d.code&&Array.isArray(d.qa)&&d.qa.length===2&&Array.isArray(d.qp)&&d.w&&Array.isArray(d.w.l)&&
+  return d&&d.v===4&&typeof d.code==='string'&&d.code&&Array.isArray(d.qa)&&d.qa.length===2&&Array.isArray(d.qp)&&d.w&&Array.isArray(d.w.l)&&
     Array.isArray(d.na)&&Array.isArray(d.np)&&Array.isArray(d.tp)&&Array.isArray(d.rq)&&Array.isArray(d.ta)&&Array.isArray(d.gr)&&typeof d.st==='number';
 }
-function save(){ if(G){ G.t=Date.now(); lsSet('duel-state-4',G); } }
-function loadSaved(){ var d=lsGet('duel-state-4',null); return (valid(d)&&Date.now()-d.t<3*3600*1000)?d:null; }
+function save(){ if(G){ G.t=Date.now(); lsSet('duel-state-5',G); } }
+function loadSaved(){ var d=lsGet('duel-state-5',null); return (valid(d)&&Date.now()-d.t<3*3600*1000)?d:null; }
 function publish(){ save(); if(G&&!G.solo) Link.publish(wire()); }
 
 /* Соперник: тот, кто в той же партии. Номер партии gid отсекает остатки прошлых партий с тем же кодом. */
@@ -310,10 +317,10 @@ function enter(st){
   if(st<ST.FINAL) return numQ(st-ST.N);
   return finalScreen();
 }
-function stepOf(st){ return st<ST.WORDS?1:st<ST.PICK1?2:st<ST.N?3:4; }
+function stepOf(st){ var w=G&&G.words?1:0; return st<ST.WORDS?1:st<ST.PICK1?2:st<ST.N?2+w:3+w; }
 function strip(){
   var dots=h('span',{class:'steps'}), step=stepOf(G.st), P=partner();
-  for(var i=1;i<=4;i++) dots.appendChild(h('i',{class:i<=step?'on':''}));
+  for(var i=1;i<=rounds();i++) dots.appendChild(h('i',{class:i<=step?'on':''}));
   var sc=P?fmt(totalOf(G))+' : '+fmt(totalOf(P)):fmt(totalOf(G));
   return h('div',{class:'strip'}, h('span',null,'Партия ',h('b',{text:G.code})), dots, h('span',null,'Счёт ',h('b',{text:sc})));
 }
@@ -398,13 +405,14 @@ function nativeHome(){
   show(headBlock(), h('div',{id:'updslot'}),
     h('ol',{class:'how'},
       h('li',null,h('b',{text:'Один создаёт игру, второй находит.'}),' Телефоны должны лежать рядом, интернет не нужен.'),
-      h('li',null,h('b',{text:'Играете одновременно.'}),' Викторина, слова, ещё викторина, числа. После каждого вопроса видно, кто что ответил.'),
-      h('li',null,h('b',{text:'Тему выбираете по очереди.'}),' Партия занимает минут семь.')),
+      h('li',null,h('b',{text:'Играете одновременно.'}),' Викторина, ещё викторина, числа. После каждого вопроса видно, кто что ответил.'),
+      h('li',null,h('b',{text:'Тему выбираете по очереди.'}),' Партия занимает минут пять. Раунд слов включает тот, кто создаёт игру.')),
     h('div',{class:'grow'}),
     h('div',{class:'stack'},
       nameInput(),
       h('button',{class:'btn primary',id:'host',onclick:function(){ keepAwake(); nearby('host'); }},'Создать игру'),
       h('button',{class:'btn ghost',id:'join',onclick:function(){ keepAwake(); nearby('join'); }},'Найти игру'),
+      wordsToggle(),
       resumeButton(), seriesLine(),
       h('button',{class:'linkbtn',id:'bycode',onclick:function(){ codeHome(true); }},'Играть без связи, по общему коду')),
     h('p',{class:'credit',text:CREDIT+' Версия '+appVersion()+'.'}));
@@ -419,7 +427,7 @@ function nearby(mode){
     list.replaceChildren();
     if(s==='on'){
       if(started) return;
-      if(mode==='host'){ started=true; G=newGame(randomCode(),false); enter(ST.LOBBY); return; }
+      if(mode==='host'){ started=true; G=newGame(randomCode(),false); G.host=true; enter(ST.LOBBY); return; }
       var ps=Link.peers(), raw=ps.length?ps[ps.length-1]:null;
       if(raw&&raw.g!=null&&numOr(raw.st,-1)===ST.LOBBY){
         started=true; G=newGame(String(raw.g).replace(/\D/g,'').slice(0,4)||randomCode(),false); enter(ST.LOBBY); return;
@@ -468,8 +476,8 @@ function codeHome(forceSolo){
   show(headBlock(),
     h('ol',{class:'how'},
       h('li',null,h('b',{text:'Один код на двоих.'}),' Наберите его на обоих телефонах.'),
-      h('li',null,h('b',{text:'Играете одновременно.'}),' Викторина, слова, ещё викторина, числа.'),
-      h('li',null,h('b',{text:'Темы выбираете одинаковые.'}),' Партия занимает минут семь.')),
+      h('li',null,h('b',{text:'Играете одновременно.'}),' Викторина, ещё викторина, числа. Раунд слов можно включить ниже.'),
+      h('li',null,h('b',{text:'Темы выбираете одинаковые.'}),' И раунд слов включаете одинаково.')),
     h('div',{class:'grow'}),
     h('div',{class:'stack'},
       nameInput(),
@@ -477,6 +485,7 @@ function codeHome(forceSolo){
       h('div',{class:'codebox'}, input, h('button',{class:'btn ghost',id:'reroll',onclick:function(){ input.value=randomCode(); msg.textContent=''; }},'Другой')),
       msg,
       h('button',{class:'btn primary',id:'play',onclick:play},'Играть'),
+      wordsToggle(),
       Link.kind==='native'?h('button',{class:'btn ghost',id:'tohome',onclick:home},'Назад'):resumeButton(),
       Link.kind==='native'?null:seriesLine(), net),
     h('p',{class:'credit',text:CREDIT}));
@@ -497,6 +506,7 @@ function lobby(){
     if(P.rn===G.rn){ G.rn=1+Math.floor(Math.random()*1e9); publish(); return; }
     var gid=Math.max(G.rn,P.rn), fresh=G.gid!==gid;
     G.gid=gid;
+    G.words=G.host?G.fw:P.ho?P.fw:(G.fw&&P.fw);
     if(G.rn>P.rn){
       if(!G.pl){ G.pl=makePlan(false); markPlan(G.pl); }
       moved=true; enter(ST.PICK0);
@@ -528,7 +538,7 @@ function mediaEl(m){
   return h('img',{class:'flag',alt:'Флаг страны',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(m.v)});
 }
 function pickTopic(k){
-  var started=false, asPicker=false, roundNo=k?3:1;
+  var started=false, asPicker=false, roundNo=k?stepOf(ST.PICK1):1;
   function adopt(){
     if(G.tp[k]&&G.rq[k]) return true;
     var P=partner();
@@ -546,10 +556,10 @@ function pickTopic(k){
   function start(){
     if(started) return; started=true;
     publish();
-    if(G.tp[k]===SI) countdown('Раунд '+roundNo+' из 4','Своя игра: '+DATA.si[G.rq[k][0]].n,QUIZ_N+' вопросов от простого к сложному, по '+TYPED_SEC+' секунд. Ответ печатаете сами: регистр и мелкие опечатки не важны. Верный по сути ответ соперника можно засчитать.',5,function(){ enter(k?ST.Q1:ST.Q0); });
-    else countdown('Раунд '+roundNo+' из 4','Тема: '+G.tp[k],QUIZ_N+' вопросов, по '+QUIZ_SEC+' секунд на каждый. Верный ответ даёт 100 очков, за скорость до 50 сверху.',3,function(){ enter(k?ST.Q1:ST.Q0); });
+    if(G.tp[k]===SI) countdown('Раунд '+roundNo+' из '+rounds(),'Своя игра: '+DATA.si[G.rq[k][0]].n,QUIZ_N+' вопросов от простого к сложному, по '+TYPED_SEC+' секунд. Ответ печатаете сами: регистр и мелкие опечатки не важны. Верный по сути ответ соперника можно засчитать.',5,function(){ enter(k?ST.Q1:ST.Q0); });
+    else countdown('Раунд '+roundNo+' из '+rounds(),'Тема: '+G.tp[k],QUIZ_N+' вопросов, по '+QUIZ_SEC+' секунд на каждый. Верный ответ даёт 100 очков, за скорость до 50 сверху.',3,function(){ enter(k?ST.Q1:ST.Q0); });
   }
-  function head(){ return h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Раунд '+roundNo+' из 4'}), h('h2',{text:k?'Викторина, вторая тема':'Викторина'})); }
+  function head(){ return h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Раунд '+roundNo+' из '+rounds()}), h('h2',{text:k?'Викторина, вторая тема':'Викторина'})); }
   function drawPicker(){
     asPicker=true;
     show(strip(), head(),
@@ -729,10 +739,11 @@ function sumQuiz(k){
   var holder=h('div',{class:'stack dock'});
   var btn=h('button',{class:'btn primary',id:'next',onclick:function(){
     gate(st,btn,holder,function(){
-      if(k) countdown('Раунд 4 из 4','Кто ближе',NUM_N+' вопросов с ответом-числом, по '+NUM_SEC+' секунд. Чем ближе к правильному, тем больше очков: до 100, за точное попадание 150.',4,function(){ enter(ST.N); });
-      else countdown('Раунд 2 из 4','Слова из слова','Собирайте существительные из букв длинного слова, '+WORD_SEC+' секунд. Чем длиннее слово, тем больше очков. Слово, которое нашли только вы, стоит в полтора раза дороже.',5,function(){ enter(ST.WORDS); });
+      if(k) countdown('Раунд '+rounds()+' из '+rounds(),'Кто ближе',NUM_N+' вопросов с ответом-числом, по '+NUM_SEC+' секунд. Чем ближе к правильному, тем больше очков: до 100, за точное попадание 150.',4,function(){ enter(ST.N); });
+      else if(!G.words) enter(ST.PICK1);
+      else countdown('Раунд 2 из '+rounds(),'Слова из слова','Собирайте существительные из букв длинного слова, '+WORD_SEC+' секунд. Чем длиннее слово, тем больше очков. Слово, которое нашли только вы, стоит в полтора раза дороже.',5,function(){ enter(ST.WORDS); });
     });
-  }},k?'Дальше: кто ближе':'Дальше: слова');
+  }},k?'Дальше: кто ближе':(G.words?'Дальше: слова':'Дальше: вторая тема'));
   holder.appendChild(btn);
   var top=h('div',{id:'sumtop'});
   function redraw(){
@@ -742,7 +753,7 @@ function sumQuiz(k){
   }
   add(sheet,rows);
   show(strip(),
-    h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Итог раунда '+(k?3:1)}), h('h2',{text:typed?'Своя игра: '+theme.n:name}),
+    h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Итог раунда '+(k?stepOf(ST.PICK1):1)}), h('h2',{text:typed?'Своя игра: '+theme.n:name}),
       typed?h('p',{class:'small muted',text:'Тема из турнира «'+theme.s+'»'+(theme.a?', автор: '+theme.a:'')+'. База вопросов «Что? Где? Когда?».'}):null),
     top, sheet, h('div',{class:'grow'}), holder);
   redraw();
@@ -921,16 +932,18 @@ function finalScreen(){
   var names=[(G.tp[0]===SI?'Своя игра':'Викторина: '+(G.tp[0]||'')),'Слова',(G.tp[1]===SI?'Своя игра':'Викторина: '+(G.tp[1]||'')),'Кто ближе'];
   var table=h('table',{class:'sum'});
   if(P) table.appendChild(h('tr',null,h('th',null,''),h('th',{text:'Я'}),h('th',{text:pname(P)})));
-  names.forEach(function(n,i){ table.appendChild(h('tr',null,h('td',{text:n}),h('td',{text:fmt(ms[i])}),P?h('td',{text:fmt(ps[i])}):null)); });
+  names.forEach(function(n,i){ if(i===1&&!G.words) return; table.appendChild(h('tr',null,h('td',{text:n}),h('td',{text:fmt(ms[i])}),P?h('td',{text:fmt(ps[i])}):null)); });
   var sr=series(), holder=h('div',{class:'stack'});
   var btn=h('button',{class:'btn primary',id:'rematch',onclick:function(){
     gate(ST.FINAL,btn,holder,function(){
-      var solo=G.solo||alone(); G=newGame(nc,solo);
+      var solo=G.solo||alone(), prev=G; G=newGame(nc,solo);
+      /* реванш идёт в том же формате и с тем же хозяином партии */
+      G.host=prev.host; G.fw=prev.fw; G.words=prev.words;
       if(solo){ G.pl=makePlan(true); enter(ST.PICK0); } else enter(ST.LOBBY);
     },function(){ return peerInGame(nc); });
   }},'Реванш'+(G.solo||!P?', код '+nc:''));
   holder.appendChild(btn);
-  holder.appendChild(h('button',{class:'btn ghost',id:'tohome',onclick:function(){ try{ localStorage.removeItem('duel-state-4'); }catch(e){} home(); }},'В меню'));
+  holder.appendChild(h('button',{class:'btn ghost',id:'tohome',onclick:function(){ try{ localStorage.removeItem('duel-state-5'); }catch(e){} home(); }},'В меню'));
   show(
     h('div',{class:'stack'}, h('span',{class:'eyebrow',text:'Партия '+G.code}), h('h1',{id:'verdict',text:head})),
     P?vsBox(P,mine,theirs):h('div',{class:'total',id:'total',text:fmt(mine)}),

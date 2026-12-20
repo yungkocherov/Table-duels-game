@@ -51,11 +51,12 @@ let failed = 0;
 function ok(cond, what) { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) failed++; }
 const eyebrow = (p, text) => p.waitForFunction(t => { const e = document.querySelector('.eyebrow'); return e && e.textContent.includes(t); }, text, { timeout: 25000 });
 
-async function nativePair(b, errs) {
+async function nativePair(b, errs, words) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1, colorScheme: 'dark' });
   await ctx.addInitScript(SKEW + NATIVE);
   const mk = async name => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e)); await p.goto(URL); await p.waitForSelector('#host'); await p.fill('#name', name); return p; };
   const A = await mk('Ваня'), B = await mk('Уля');
+  if (words) await A.click('#wordstoggle');
   await A.click('#host'); await A.waitForFunction(() => document.querySelector('#linkmsg') && document.querySelector('#linkmsg').textContent.includes('Игра создана'));
   await B.click('#join');
   return { ctx, A, B, both: [A, B] };
@@ -92,8 +93,8 @@ let URL = '';
 
   if (want(1)) {
     console.log('--- 1. Приложение: хост рядом, полная партия');
-    const { A, B, both } = await nativePair(b, errs);
-    const r1 = await pickRound(A, B, 'Грибы');
+    const { A, B, both } = await nativePair(b, errs, true);
+    const r1 = await pickRound(A, B, 'Природа');
     ok(r1.picker === A || r1.picker === B, 'тему выбирает один игрок, второй ждёт: «' + r1.waitText + '»');
     const g1 = await quizRound(A, B, 'quiz');
     ok((await A.$$('.srow')).length === 5 && (await A.$$('.pill')).length === 10, 'лист сравнения: 5 вопросов, по два ответа');
@@ -118,7 +119,8 @@ let URL = '';
     ok(vsA === expA + ':' + expB && vsB === expB + ':' + expA, 'бонус за уникальные слова посчитан одинаково на обоих: ' + vsA + ' / ' + vsB);
     await A.screenshot({ path: path.join(OUT, 'words_sum.png'), fullPage: true });
     await B.click('#next'); await A.click('#next');
-    const r2 = await pickRound(A, B, 'Страны по контуру');
+    ok((await A.$$('.steps i')).length === 4, 'с раундом слов в партии четыре раунда');
+    const r2 = await pickRound(A, B, 'Страны');
     ok(r2.picker !== r1.picker, 'вторую тему выбирает другой игрок');
     await quizRound(A, B, null);
     await A.click('#next'); await B.click('#next');
@@ -137,7 +139,7 @@ let URL = '';
     await A.screenshot({ path: path.join(OUT, 'final.png') });
     ok((await A.evaluate(() => window.__maxMsg)) < 4096, 'сообщение о состоянии маленькое: ' + await A.evaluate(() => window.__maxMsg) + ' байт');
     await A.click('#rematch'); await A.waitForTimeout(300); await B.click('#rematch');
-    const r3 = await pickRound(A, B, 'Грибы');
+    const r3 = await pickRound(A, B, 'Природа');
     const g2 = await quizRound(A, B, null);
     ok(g1.filter(x => g2.includes(x)).length === 0, 'в реванше вопросы той же темы не повторились');
     // обрыв связи посреди партии
@@ -156,7 +158,7 @@ let URL = '';
     const ctx = await b.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 1 }); await ctx.addInitScript(SKEW);
     const mk = async () => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push('code: ' + e)); await p.goto(URL); await p.waitForSelector('#play'); await p.fill('#code', '4242'); await p.click('#play'); await p.waitForSelector('.tgrid'); return p; };
     const A = await mk(), B = await mk();
-    for (const p of [A, B]) await p.click('.tgrid .opt:text-is("Кино")');
+    for (const p of [A, B]) await p.click('.tgrid .opt:text-is("Кино и сериалы")');
     for (const p of [A, B]) await p.waitForSelector('#opt0', { timeout: 10000 });
     ok(await A.textContent('.qtext') === await B.textContent('.qtext'), 'по одному коду вопросы совпадают без связи');
     await A.waitForTimeout(2500); const before = +(await A.textContent('.timerow span'));
@@ -175,9 +177,9 @@ let URL = '';
     const A = await mk('А'), B = await mk('Б');
     await A.fill('#code', '7001'); await A.click('#play'); await A.waitForSelector('#lobbymsg'); ok((await A.textContent('#lobbymsg')).includes('Ждём второго'), 'первый игрок ждёт второго');
     await B.fill('#code', '7001'); await B.click('#play');
-    const r = await pickRound(A, B, 'Животные');
+    const r = await pickRound(A, B, 'Природа');
     const other = r.picker === A ? B : A;
-    await other.waitForFunction(() => document.querySelector('h2') && document.querySelector('h2').textContent.includes('Тема: Животные'), null, { timeout: 8000 });
+    await other.waitForFunction(() => document.querySelector('h2') && document.querySelector('h2').textContent.includes('Тема: Природа'), null, { timeout: 8000 });
     ok(true, 'тема, выбранная одним, пришла второму');
     await ctx.close();
   }
@@ -186,14 +188,22 @@ let URL = '';
     console.log('--- 4. Темы про страны: флаги и столицы');
     const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }); await ctx.addInitScript(SKEW);
     const play = async (code, topic) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push('geo: ' + e)); await p.goto(URL); await p.waitForSelector('#play'); await p.fill('#code', code); await p.click('#play'); await p.waitForSelector('.tgrid'); await p.click('.tgrid .opt:text-is("' + topic + '")'); await p.waitForSelector('#opt0', { timeout: 10000 }); return p; };
-    const F = await play('5151', 'Флаги');
-    await F.waitForFunction(() => { const i = document.querySelector('img.flag'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 });
-    const fo = await F.$$eval('.opts .opt', e => e.map(x => x.firstChild.textContent));
-    ok(new Set(fo).size === 4, 'флаг нарисован, четыре разных варианта: ' + fo.join(', '));
-    await F.screenshot({ path: path.join(OUT, 'flag.png') });
-    const C = await play('5152', 'Столицы');
-    const ct = await C.textContent('.qtext'), co = await C.$$eval('.opts .opt', e => e.map(x => x.firstChild.textContent));
-    ok(ct.includes('какая столица') && new Set(co).size === 4, 'вопрос про столицу: ' + ct + ' ' + co.join(', '));
+    const C = await play('5151', 'Страны');
+    const kinds = [];
+    for (let i = 0; i < 5; i++) {
+      await C.waitForFunction(n => { const e = document.querySelector('.eyebrow'); return e && e.textContent.includes('вопрос ' + n) && document.querySelector('#opt0') && !document.querySelector('.opts.done'); }, i + 1, { timeout: 12000 });
+      const opts = await C.$$eval('.opts .opt', e => e.map(x => x.firstChild.textContent));
+      if (new Set(opts).size !== 4) ok(false, 'четыре разных варианта в вопросе ' + (i + 1) + ': ' + opts.join(', '));
+      if (await C.$('svg.shape')) kinds.push('контур');
+      else if (await C.$('img.flag')) { kinds.push('флаг'); await C.waitForFunction(() => { const im = document.querySelector('img.flag'); return im && im.complete && im.naturalWidth > 0; }, null, { timeout: 5000 }); if (kinds.filter(k => k === 'флаг').length === 1) await C.screenshot({ path: path.join(OUT, 'flag.png') }); }
+      else kinds.push((await C.textContent('.qtext')).includes('какая столица') ? 'столица' : '?');
+      await C.click('#opt0'); await C.waitForSelector('.opt.right');
+    }
+    ok(kinds.join(',') === 'контур,флаг,столица,контур,флаг', 'в теме «Страны» вопросы разного вида: ' + kinds.join(', '));
+    await C.waitForSelector('#sheet', { timeout: 10000 });
+    ok((await C.$$('.steps i')).length === 3 && (await C.textContent('#next')).includes('вторая тема'), 'без раунда слов в партии три раунда, после викторины сразу вторая тема');
+    await C.click('#next'); await C.waitForSelector('.tgrid', { timeout: 6000 });
+    ok((await C.$$('.tgrid .opt')).length === 12, 'тем на выбор: ' + (await C.$$('.tgrid .opt')).length);
     const nums = await C.evaluate(() => (window.DUEL_NUMS || []).length + (window.DUEL_NUMS_DATA || []).length);
     ok(nums >= 170, 'числовых вопросов: ' + nums);
     const stats = await C.evaluate(async () => { const d = await (await fetch('data.json')).json(); return { q: d.topics.reduce((s, t) => s + t.q.length, 0), w: d.words.length, c: d.countries.length }; });
