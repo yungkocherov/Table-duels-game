@@ -1,0 +1,40 @@
+12-20 17:13:29.228  1648  1648 I AiAiEcho: AppFetcherImpl onPackageChanged com.yungkocherov.tableduel.
+12-20 17:13:29.229  7007  7007 W herov.tableduel: Entry not found
+12-20 17:13:29.230  1648  6989 I AiAiEcho: AppIndexer Package:[com.yungkocherov.tableduel] UserProfile:[0] Enabled:[true].
+12-20 17:13:29.230  1648  6989 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.yungkocherov.tableduel], userId:[0], reason:[package is updated.].
+12-20 17:13:29.245  5526  6974 I BlockstoreStorage: Clearing Blockstore Data for package com.yungkocherov.tableduel [CONTEXT service_id=258 ]
+12-20 17:13:29.289  7007  7037 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.yungkocherov.tableduel/app_webview/variations_seed_new"
+12-20 17:13:29.289  7007  7037 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.yungkocherov.tableduel/app_webview/variations_seed"
+12-20 17:13:29.312  5435  6968 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.yungkocherov.tableduel
+12-20 17:13:29.405   522   553 I ActivityManager: Start proc 7048:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.yungkocherov.tableduel/org.chromium.content.app.SandboxedProcessService0:0}
+12-20 17:13:29.443   522   899 D ConnectivityService: requestNetwork for uid/pid:10193/7007 activeRequest: null callbackRequest: 170 [NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.yungkocherov.tableduel UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-20 17:13:29.451   522   758 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.yungkocherov.tableduel UnderlyingNetworks: Null] ]
+12-20 17:13:29.458   522   758 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.yungkocherov.tableduel UnderlyingNetworks: Null] ]
+12-20 17:13:29.460   522   758 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.yungkocherov.tableduel UnderlyingNetworks: Null] ]
+12-20 17:13:29.460   522   758 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=171, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10193 RequestorUid: 10193 RequestorPkg: com.yungkocherov.tableduel UnderlyingNetworks: Null] ]
+12-20 17:13:29.488  7048  7048 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-20 17:13:29.596   522  2414 D CoreBackPreview: Window{7877c4d u0 com.yungkocherov.tableduel/com.yungkocherov.tableduel.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3087803, mPriority=0, mIsAnimationCallback=false}
+12-20 17:13:29.988   522  2414 D CoreBackPreview: Window{7552c02 u0 Splash Screen com.yungkocherov.tableduel EXITING}: Setting back callback null
+12-20 17:13:30.020   522   596 W InputManager-JNI: Input channel object '7552c02 Splash Screen com.yungkocherov.tableduel (client)' was disposed without first being removed with the input manager!
+12-20 17:13:30.027   522   541 I ActivityTaskManager: Displayed com.yungkocherov.tableduel/.MainActivity for user 0: +1s428ms
+12-20 17:13:30.232   522  2393 I ImeTracker: com.yungkocherov.tableduel:7acada3c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-20 17:13:30.232   522  2393 I ImeTracker: com.yungkocherov.tableduel:7acada3c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-20 17:13:30.327  1561  1561 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.yungkocherov.tableduel fieldId=0 fieldName=null extras=null}, false)
+12-20 17:13:30.329  5435  5931 I NearbyConnections: Client 112548703 with package name com.yungkocherov.tableduel and sdk version 12451000 has connected. [CONTEXT service_id=54 ]
+12-20 17:13:30.735  7007  7007 I ActivityThread: Schedule relaunch activity: com.yungkocherov.tableduel.MainActivity
+12-20 17:13:30.739   522   992 D CoreBackPreview: Window{7877c4d u0 com.yungkocherov.tableduel/com.yungkocherov.tableduel.MainActivity}: Setting back callback null
+12-20 17:13:30.834   522   992 I WindowManager: finishDrawing of relaunch: Window{7877c4d u0 com.yungkocherov.tableduel/com.yungkocherov.tableduel.MainActivity} 96ms
+12-20 17:13:32.755  5435  6011 I NearbyConnections: Client com.yungkocherov.tableduel disconnecting [CONTEXT service_id=54 ]
+12-20 17:13:34.076  7121  7121 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 17:13:34.081  7121  7121 I AndroidRuntime: Using default boot image
+12-20 17:13:34.081  7121  7121 I AndroidRuntime: Leaving lock profiling enabled
+12-20 17:13:34.152  7121  7121 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-20 17:13:34.197  7121  7121 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 17:13:35.225  7121  7121 D AndroidRuntime: Shutting down VM
+12-20 17:13:35.316  7007  7138 D ProfileInstaller: Installing profile for com.yungkocherov.tableduel
+12-20 17:13:40.168  7149  7149 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 17:13:40.174  7149  7149 I AndroidRuntime: Using default boot image
+12-20 17:13:40.174  7149  7149 I AndroidRuntime: Leaving lock profiling enabled
+12-20 17:13:40.260  7149  7149 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-20 17:13:40.308  7149  7149 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 17:13:41.373  7149  7149 D AndroidRuntime: Shutting down VM

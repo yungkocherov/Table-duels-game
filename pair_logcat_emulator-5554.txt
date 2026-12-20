@@ -1,0 +1,60 @@
+12-20 17:13:21.737  5435  6814 I NearbyConnections: Endpoint KWFR supports available channels null [CONTEXT service_id=54 ]
+12-20 17:13:21.737  5435  6814 I NearbyConnections: Endpoint KWFR supports WiFi Direct client usable channels [] [CONTEXT service_id=54 ]
+12-20 17:13:21.737  5435  6814 I NearbyConnections: Endpoint KWFR supports WiFi Lan usable channels [] [CONTEXT service_id=54 ]
+12-20 17:13:21.737  5435  6814 I NearbyConnections: Endpoint KWFR supports WiFi Aware usable channels [] [CONTEXT service_id=54 ]
+12-20 17:13:21.737  5435  6814 I NearbyConnections: Endpoint KWFR supports WiFi Hotspot STA usable channels [] [CONTEXT service_id=54 ]
+12-20 17:13:21.739  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onConnectionInitiated(KWFR, [ 0xd0 0x98 0xd0 0xb3 0xd1 0x80 0xd0 0xbe 0xd0 0xba ]) [CONTEXT service_id=54 ]
+12-20 17:13:21.739  5435  5823 I NearbyConnections: Client 126421420 accepted the connection with endpoint KWFR. [CONTEXT service_id=54 ]
+12-20 17:13:21.744  5435  6813 I NearbyConnections: Client 126421420 has accepted the connection with endpoint KWFR [CONTEXT service_id=54 ]
+12-20 17:13:21.744  5435  6813 I NearbyConnections: In acceptConnection(), client 126421420 sent CONNECTION_RESPONSE OfflineFrame to endpoint KWFR [CONTEXT service_id=54 ]
+12-20 17:13:21.746  5435  6813 I NearbyConnections: Waiting for endpoint KWFR to decide whether or not to accept the connection [CONTEXT service_id=54 ]
+12-20 17:13:21.840  5435  6814 I NearbyConnections: PcpManager got CONNECTION_RESPONSE OfflineFrame from endpoint KWFR (with status 0, response ACCEPT). [CONTEXT service_id=54 ]
+12-20 17:13:21.840  5435  6814 I NearbyConnections: Endpoint KWFR has accepted the connection [CONTEXT service_id=54 ]
+12-20 17:13:21.840  5435  6814 I NearbyConnections: Endpoint KWFR has NearbyConnectionsVersion = 0 [CONTEXT service_id=54 ]
+12-20 17:13:21.840  5435  6814 I NearbyConnections: The connection with endpoint KWFR was accepted by both sides [CONTEXT service_id=54 ]
+12-20 17:13:21.840  5435  6814 I NearbyConnections: EndpointChannelManager encrypted channel of type BLUETOOTH to endpoint KWFR [CONTEXT service_id=54 ]
+12-20 17:13:21.841  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onConnectionResult(KWFR, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:21.841  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onBandwidthChanged(KWFR, MEDIUM) [CONTEXT service_id=54 ]
+12-20 17:13:21.843  5435  5931 I NearbyConnections: Client 126421420 requested advertising to stop. [CONTEXT service_id=54 ]
+12-20 17:13:21.850  5435  6011 I NearbyConnections: Client 126421420 is sending payload -5725516495956334131 of type BYTES to endpoints [KWFR]. [CONTEXT service_id=54 ]
+12-20 17:13:21.857  5435  6813 I NearbyConnections: [BandwidthUpgradeProtocol-OptimizedUpgradeMediumRanking] Initial [BandwidthUpgradeState] 6GHz Mediums: [], 5GHz Mediums: [], 2.4GHz Mediums: [WIFI_LAN, WIFI_DIRECT, WIFI_HOTSPOT, BLUETOOTH], [Initial Bandwidth: BANDWIDTH_24_GHZ][Current Bandwidth: BANDWIDTH_24_GHZ][Index: 0] for KWFR, [CONTEXT service_id=54 ]
+12-20 17:13:21.857  5435  6813 I NearbyConnections: [BandwidthUpgradeProtocol] Set upgrading medium WIFI_LAN for KWFR [CONTEXT service_id=54 ]
+12-20 17:13:21.874  5435  6813 I NearbyMediums: Successfully bound ServerSocket for service com.yungkocherov.tableduel.link_UPGRADE to the stable port 58750. [CONTEXT service_id=54 ]
+12-20 17:13:21.983  5435  6882 I NearbyMediums: Successfully stopped BLE advertising for service com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-20 17:13:22.501  5435  6882 I NearbyMediums: Stopped accepting Bluetooth Classic connections for com.yungkocherov.tableduel.link. [CONTEXT service_id=54 ]
+12-20 17:13:22.502  5435  6882 I NearbyMediums: Skipping stop accepting connections: we are not currently accepting WebRTC connections for com.yungkocherov.tableduel.link. [CONTEXT service_id=54 ]
+12-20 17:13:22.503  5435  6809 E NearbyMediums: MEDIUM_ERROR [SYSTEM][WIFI_LAN][START_LISTENING_INCOMING_CONNECTION][ACCEPT_CONNECTION_FAILED][SOCKET_CLOSED], Service ID : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-20 17:13:22.508  5435  6808 I NearbyConnections: ClientProxy(126421420) reporting onPayloadTransferUpdate(KWFR, -5725516495956334131, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.509  5435  6814 I NearbyConnections: incoming WIFI_LAN upgrade latency 650 ms [CONTEXT service_id=54 ]
+12-20 17:13:22.510  5435  6814 I NearbyConnections: EndpointChannelManager encrypted channel of type WIFI_LAN to endpoint KWFR [CONTEXT service_id=54 ]
+12-20 17:13:22.510  5435  6814 I NearbyConnections: EndpointChannelManager broadcast for new 2.4GHz Wi-Fi Connection [CONTEXT service_id=54 ]
+12-20 17:13:22.510  5435  6814 I NearbyConnections: EndpointChannelManager replaced endpoint KWFR's channel from type ENCRYPTED_BLUETOOTH to type ENCRYPTED_WIFI_LAN. [CONTEXT service_id=54 ]
+12-20 17:13:22.675  5435  6468 I NearbyConnections: EndpointManager received a DISCONNECTION frame from endpoint KWFR on channel BLUETOOTH, disconnecting. [CONTEXT service_id=54 ]
+12-20 17:13:22.676  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onBandwidthChanged(KWFR, HIGH) [CONTEXT service_id=54 ]
+12-20 17:13:22.678  5435  6468 I NearbyConnections: EndpointManager failed the next Read read/write for endpoint KWFR over its BLUETOOTH EndpointChannel. [CONTEXT service_id=54 ]
+12-20 17:13:22.678  5435  6468 I NearbyConnections: java.io.IOException: Stream closed
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:163)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:329)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at java.io.DataInputStream.readFully(DataInputStream.java:203)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at java.io.DataInputStream.readInt(DataInputStream.java:394)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at baxb.B(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at baxb.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at bayo.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at bayi.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 17:13:22.678  5435  6468 I NearbyConnections: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 17:13:22.678  5435  6468 E NearbyMediums: MEDIUM_ERROR [NETWORK][BLUETOOTH][RECEIVE_PAYLOAD][RECEIVE_PAYLOAD_FAILED][UNKNOWN], Service ID : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-20 17:13:22.679  5435  6468 I NearbyConnections: EndpointManager switched its Read loop from BLUETOOTH EndpointChannel to ENCRYPTED_WIFI_LAN EndpointChannel for endpoint KWFR. [CONTEXT service_id=54 ]
+12-20 17:13:22.771  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onPayloadReceived(KWFR, -6246500800094130769) [CONTEXT service_id=54 ]
+12-20 17:13:22.773  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onPayloadTransferUpdate(KWFR, -6246500800094130769, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.781  5435  5823 I NearbyConnections: Client 126421420 is sending payload -6289111168412124133 of type BYTES to endpoints [KWFR]. [CONTEXT service_id=54 ]
+12-20 17:13:22.783  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onPayloadTransferUpdate(KWFR, -6289111168412124133, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.787  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onPayloadReceived(KWFR, -4968055657890198167) [CONTEXT service_id=54 ]
+12-20 17:13:22.791  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onPayloadTransferUpdate(KWFR, -4968055657890198167, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.845  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onPayloadReceived(KWFR, -6720368028765269451) [CONTEXT service_id=54 ]
+12-20 17:13:22.847  5435  6814 I NearbyConnections: ClientProxy(126421420) reporting onPayloadTransferUpdate(KWFR, -6720368028765269451, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:25.403   522  2414 W ProcessStats: Tracking association SourceState{b7c83a1 com.yungkocherov.tableduel/10192 BTop #13537} whose proc state 2 is better than process ProcessState{3a63837 com.google.android.gms.persistent/10131 pkg=com.google.android.gms} proc state 4 (149 skipped)

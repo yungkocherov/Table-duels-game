@@ -1,0 +1,60 @@
+12-20 17:13:21.817  1427  1698 I NearbyConnections: Client 194247201 accepted the connection with endpoint UXXG. [CONTEXT service_id=54 ]
+12-20 17:13:21.830  1427  3557 I NearbyConnections: PcpManager got CONNECTION_RESPONSE OfflineFrame from endpoint UXXG (with status 0, response ACCEPT). [CONTEXT service_id=54 ]
+12-20 17:13:21.830  1427  3557 I NearbyConnections: Endpoint UXXG has accepted the connection [CONTEXT service_id=54 ]
+12-20 17:13:21.830  1427  3557 I NearbyConnections: Unable to record discoverer connection request due to null currentDiscoveryPhase [CONTEXT service_id=54 ]
+12-20 17:13:21.830  1427  3557 I NearbyConnections: Endpoint UXXG has NearbyConnectionsVersion = 0 [CONTEXT service_id=54 ]
+12-20 17:13:21.830  1427  3557 I NearbyConnections: Waiting for the client to decide whether or not to accept the connection to endpoint UXXG [CONTEXT service_id=54 ]
+12-20 17:13:21.835  1427  3557 I NearbyConnections: Client 194247201 has accepted the connection with endpoint UXXG [CONTEXT service_id=54 ]
+12-20 17:13:21.839  1427  3557 I NearbyConnections: In acceptConnection(), client 194247201 sent CONNECTION_RESPONSE OfflineFrame to endpoint UXXG [CONTEXT service_id=54 ]
+12-20 17:13:21.839  1427  3557 I NearbyConnections: Unable to record discoverer connection request due to null currentDiscoveryPhase [CONTEXT service_id=54 ]
+12-20 17:13:21.839  1427  3557 I NearbyConnections: The connection with endpoint UXXG was accepted by both sides [CONTEXT service_id=54 ]
+12-20 17:13:21.839  1427  3557 I NearbyConnections: EndpointChannelManager encrypted channel of type BLUETOOTH to endpoint UXXG [CONTEXT service_id=54 ]
+12-20 17:13:21.845  1427  3557 I NearbyConnections: ClientProxy(194247201) reporting onConnectionResult(UXXG, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:21.846  1427  3557 I NearbyConnections: ClientProxy(194247201) reporting onBandwidthChanged(UXXG, MEDIUM) [CONTEXT service_id=54 ]
+12-20 17:13:21.847  1427  1698 I NearbyConnections: Client 194247201 requested discovery to stop. [CONTEXT service_id=54 ]
+12-20 17:13:21.850  1427  3557 I NearbyMediums: In ScanningCancellationFlag, service com.yungkocherov.tableduel.link is the last scanner to stop scanning. The flag has been cancelled. [CONTEXT service_id=54 ]
+12-20 17:13:21.865  1427  3557 I NearbyMediums: Successfully stopped BLE scanning for service com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-20 17:13:21.865  1427  3557 I NearbyMediums: [BluetoothClassicScanner] Client removed from bluetooth classic scanner : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-20 17:13:22.061  1427  3801 I NearbyConnections: [BandwidthUpgradeProtocol] Set upgrading medium WIFI_LAN for UXXG [CONTEXT service_id=54 ]
+12-20 17:13:22.471  1427  3557 I NearbyConnections: Unable to record discovery phase duration due to null currentDiscoveryPhase [CONTEXT service_id=54 ]
+12-20 17:13:22.473  1427  3557 I NearbyConnections: No longer listening to visibility changes for client 194247201 [CONTEXT service_id=54 ]
+12-20 17:13:22.516  1427  3801 I NearbyConnections: outgoing WIFI_LAN upgrade latency 453 ms [CONTEXT service_id=54 ]
+12-20 17:13:22.517  1427  3801 I NearbyConnections: EndpointChannelManager encrypted channel of type WIFI_LAN to endpoint UXXG [CONTEXT service_id=54 ]
+12-20 17:13:22.520  1427  3801 I NearbyConnections: EndpointChannelManager broadcast for new 2.4GHz Wi-Fi Connection [CONTEXT service_id=54 ]
+12-20 17:13:22.520  1427  3801 I NearbyConnections: EndpointChannelManager replaced endpoint UXXG's channel from type ENCRYPTED_BLUETOOTH to type ENCRYPTED_WIFI_LAN. [CONTEXT service_id=54 ]
+12-20 17:13:22.605  1427  3473 I NearbyConnections: ClientProxy(194247201) reporting onPayloadReceived(UXXG, -5725516495956334131) [CONTEXT service_id=54 ]
+12-20 17:13:22.629  1427  3473 I NearbyConnections: ClientProxy(194247201) reporting onPayloadTransferUpdate(UXXG, -5725516495956334131, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.635  1427  1698 I NearbyConnections: Client 194247201 is sending payload -6246500800094130769 of type BYTES to endpoints [UXXG]. [CONTEXT service_id=54 ]
+12-20 17:13:22.636  1427  1698 I NearbyConnections: Client 194247201 is sending payload -4968055657890198167 of type BYTES to endpoints [UXXG]. [CONTEXT service_id=54 ]
+12-20 17:13:22.655  4830  4830 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 17:13:22.681  4830  4830 I AndroidRuntime: Using default boot image
+12-20 17:13:22.681  4830  4830 I AndroidRuntime: Leaving lock profiling enabled
+12-20 17:13:22.713  1427  3574 I NearbyConnections: EndpointManager received a DISCONNECTION frame from endpoint UXXG on channel BLUETOOTH, disconnecting. [CONTEXT service_id=54 ]
+12-20 17:13:22.747  1427  3574 I NearbyConnections: EndpointManager failed the next Read read/write for endpoint UXXG over its BLUETOOTH EndpointChannel. [CONTEXT service_id=54 ]
+12-20 17:13:22.747  1427  3574 I NearbyConnections: java.io.IOException: Stream closed
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:163)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:329)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at java.io.DataInputStream.readFully(DataInputStream.java:203)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at java.io.DataInputStream.readInt(DataInputStream.java:394)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at baxb.B(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at baxb.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at bayo.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at bayi.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 17:13:22.747  1427  3574 I NearbyConnections: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 17:13:22.773  1427  3473 I NearbyConnections: ClientProxy(194247201) reporting onBandwidthChanged(UXXG, HIGH) [CONTEXT service_id=54 ]
+12-20 17:13:22.774  1427  3801 I NearbyConnections: ClientProxy(194247201) reporting onPayloadTransferUpdate(UXXG, -6246500800094130769, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.783  1427  3574 E NearbyMediums: MEDIUM_ERROR [NETWORK][BLUETOOTH][RECEIVE_PAYLOAD][RECEIVE_PAYLOAD_FAILED][UNKNOWN], Service ID : com.yungkocherov.tableduel.link [CONTEXT service_id=54 ]
+12-20 17:13:22.794  1427  3801 I NearbyConnections: ClientProxy(194247201) reporting onPayloadTransferUpdate(UXXG, -4968055657890198167, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.820  1427  3574 I NearbyConnections: EndpointManager switched its Read loop from BLUETOOTH EndpointChannel to ENCRYPTED_WIFI_LAN EndpointChannel for endpoint UXXG. [CONTEXT service_id=54 ]
+12-20 17:13:22.842  1427  3557 I NearbyConnections: ClientProxy(194247201) reporting onPayloadReceived(UXXG, -6289111168412124133) [CONTEXT service_id=54 ]
+12-20 17:13:22.843  1427  3557 I NearbyConnections: ClientProxy(194247201) reporting onPayloadTransferUpdate(UXXG, -6289111168412124133, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.843  1427  2823 I NearbyConnections: Client 194247201 is sending payload -6720368028765269451 of type BYTES to endpoints [UXXG]. [CONTEXT service_id=54 ]
+12-20 17:13:22.847  1427  3473 I NearbyConnections: ClientProxy(194247201) reporting onPayloadTransferUpdate(UXXG, -6720368028765269451, SUCCESS) [CONTEXT service_id=54 ]
+12-20 17:13:22.960  4830  4830 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-20 17:13:23.137  4830  4830 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 17:13:24.186  4830  4830 D AndroidRuntime: Shutting down VM
